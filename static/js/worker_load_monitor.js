@@ -27,7 +27,7 @@ let correctionDeltas = [];
 let correctionLog = [];
 let correctionsLoaded = false;
 let expandedWorkerId = null;
-let filters = { modality: '', skill: '', hideZero: false };
+let filters = { modality: '', skill: '', hideZero: false, hideZeroAndExcluded: true };
 let sortState = {
   global: { column: 'deviation', direction: 'desc' },
   advancedWeight: { column: 'weight', direction: 'desc' },
@@ -103,9 +103,6 @@ function getValidWorkerThresholdHours() {
 
 function getFilteredWorkers() {
   return workersData.filter(function(worker) {
-    if (filters.hideZero && Number(worker.global_weight || 0) <= 0) {
-      return false;
-    }
     if (filters.modality && Number(worker.modalities?.[filters.modality]?.assignment_total || 0) <= 0) {
       return false;
     }
@@ -118,6 +115,11 @@ function getFilteredWorkers() {
 
 function getCompactWorkers(workers = workersData) {
   return workers.filter(worker => worker.exclude_from_compact_stats !== true);
+}
+
+function isHiddenInCompact(worker) {
+  return filters.hideZeroAndExcluded
+    && (worker.exclude_from_compact_stats === true || Number(worker.global_weight || 0) <= 0);
 }
 
 function getValidWorkers(workers) {
@@ -389,6 +391,11 @@ function sortWorkers(workers, tableType) {
   const sorted = [...workers];
   const ascending = state.direction === 'asc';
   sorted.sort(function(a, b) {
+    if (tableType === 'global') {
+      const aExcluded = a.exclude_from_compact_stats === true;
+      const bExcluded = b.exclude_from_compact_stats === true;
+      if (aExcluded !== bExcluded) return aExcluded ? 1 : -1;
+    }
     const valA = getSortValue(a, state.column, tableType);
     const valB = getSortValue(b, state.column, tableType);
     if (typeof valA === 'string' || typeof valB === 'string') {
@@ -470,7 +477,7 @@ function getDerivedWorkerWeight(worker) {
 
 function getWorkerDeviation(worker, benchmark) {
   const hours = Number(worker.hours_worked_now || 0);
-  if (!benchmark || hours < getValidWorkerThresholdHours()) return null;
+  if (worker.exclude_from_compact_stats === true || !benchmark || hours < getValidWorkerThresholdHours()) return null;
   return Number(worker.weight_per_hour || 0) / benchmark - 1;
 }
 
@@ -505,10 +512,13 @@ function renderGlobalTable() {
   const thresholdEl = document.getElementById('valid-threshold');
   if (thresholdEl) thresholdEl.textContent = formatValue(getValidWorkerThresholdHours(), 1);
 
-  const filteredWorkers = getCompactWorkers(getFilteredWorkers());
-  // Keep the worker with an open detail/correction form visible even if a filter would hide it.
+  const filteredWorkers = getFilteredWorkers().filter(worker => !isHiddenInCompact(worker));
+  // Keep an open form visible when skill or modality filters change.
   const expandedWorker = expandedWorkerId ? findWorker(expandedWorkerId) : null;
-  if (expandedWorker && !expandedWorker.exclude_from_compact_stats && !filteredWorkers.includes(expandedWorker)) filteredWorkers.push(expandedWorker);
+  if (expandedWorker) {
+    if (isHiddenInCompact(expandedWorker)) expandedWorkerId = null;
+    else if (!filteredWorkers.includes(expandedWorker)) filteredWorkers.push(expandedWorker);
+  }
   const sorted = sortWorkers(filteredWorkers, 'global');
   const preservedDetail = document.querySelector('#tbody-global tr.detail-row');
   if (!sorted.length) {
@@ -526,12 +536,16 @@ function renderGlobalTable() {
     const weight = Number(worker.global_weight || 0);
     const hours = Number(worker.hours_worked_now || 0);
     const ratio = Number(worker.weight_per_hour || 0);
-    totals.hours += hours;
-    totals.balance += balanceWeight;
-    totals.manual += manualAdjustment;
-    totals.weight += weight;
+    const excluded = worker.exclude_from_compact_stats === true;
+    if (!excluded) {
+      totals.hours += hours;
+      totals.balance += balanceWeight;
+      totals.manual += manualAdjustment;
+      totals.weight += weight;
+    }
     const deviation = getWorkerDeviation(worker, benchmark);
-    const ratioColor = getRatioColor(ratio, benchmark);
+    const ratioClass = excluded ? 'text-muted' : getRatioColor(ratio, benchmark).text;
+    const deviationCell = excluded ? '' : `<div class="dev-wrap">${deviationBar(deviation)}<span class="dev-label ${ratioClass}">${formatDeviation(deviation)}<small class="dev-absolute">${formatAbsoluteDeviation(worker, benchmark)}</small></span></div>`;
     const workerId = String(worker.canonical_id || worker.name || '');
     const isOpen = expandedWorkerId === workerId;
     const belowThreshold = hours < getValidWorkerThresholdHours();
@@ -542,8 +556,8 @@ function renderGlobalTable() {
       <td class="weight-value">${formatValue(balanceWeight, 2)}</td>
       <td class="weight-value ${manualAdjustment > 0 ? 'text-red' : (manualAdjustment < 0 ? 'text-green' : 'text-muted')}">${manualAdjustment > 0 ? '+' : ''}${formatValue(manualAdjustment, 2)}</td>
       <td class="weight-value">${formatValue(weight, 2)}</td>
-      <td class="weight-value ${ratioColor.text}">${formatValue(ratio, 2)}</td>
-      <td class="dev-cell"><div class="dev-wrap">${deviationBar(deviation)}<span class="dev-label ${ratioColor.text}">${formatDeviation(deviation)}<small class="dev-absolute">${formatAbsoluteDeviation(worker, benchmark)}</small></span></div></td>
+      <td class="weight-value ${ratioClass}">${formatValue(ratio, 2)}</td>
+      <td class="dev-cell">${deviationCell}</td>
     </tr>`;
     if (isOpen) html += `<tr class="detail-placeholder" data-worker-id="${escapeHtml(workerId)}"></tr>`;
   });
@@ -579,7 +593,7 @@ function renderAdvancedTable(variant) {
   const tbody = document.getElementById(`tbody-advanced-${safeVariant}`);
   if (!thead || !tbody) return;
 
-  const filteredWorkers = getFilteredWorkers();
+  const filteredWorkers = getFilteredWorkers().filter(worker => !filters.hideZero || Number(worker.global_weight || 0) > 0);
   const sorted = sortWorkers(filteredWorkers, tableKey);
   const showModalities = getVisibleModalities();
   const showSkills = getVisibleSkills();
@@ -783,8 +797,6 @@ function setRecentVisibleCount(value) {
 }
 
 function renderWorkerLoadPanels() {
-  const filteredWorkers = getFilteredWorkers();
-
   if (currentMode === 'simple') {
     renderGlobalTable();
     updateSortIndicators('global', 'table-global');
@@ -886,6 +898,7 @@ function filterBySkill(skill) {
 
 function applyFilters() {
   filters.hideZero = document.getElementById('filter-hide-zero')?.checked || false;
+  filters.hideZeroAndExcluded = document.getElementById('filter-hide-zero-and-excluded')?.checked ?? true;
   renderAllTables();
 }
 

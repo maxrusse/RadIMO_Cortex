@@ -558,6 +558,7 @@
     ['Matrix', 'Matrix'],
     ['Count', 'Anzahl'],
     ['Hide zero', 'Nullwerte ausblenden'],
+    ['Hide zero-load and excluded workers', 'Personen ohne positive Last und ausgeschlossene Personen ausblenden'],
     ['Correction', 'Korrektur'],
     ['Deviation from median', 'Abweichung vom Median'],
     ['Median weight / hour', 'Median Gewicht / Stunde'],
