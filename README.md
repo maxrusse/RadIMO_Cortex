@@ -153,6 +153,14 @@ Where each control lives:
 - **Workload** (`/worker-load`) - Balance, details, corrections, day overview and log
 - **Administration menu** - Skills, Weights, Import, Files & backups, System status, Logs, and Settings
 
+On **Live**, check the selected tab and the repeated modality watermark before
+assigning work. A star with a down arrow opens the radiologist chooser. A star
+on its own requests a strict assignment immediately.
+
+**Today** uses a green Live strip. **Planning** uses an amber strip with the
+target date. On desktop, the shift editor shows two shifts side by side so
+you can compare times and skills before saving.
+
 ### Master CSV Semantics
 
 - Uploading a new Master CSV updates only the stored source file.
@@ -261,10 +269,10 @@ Run the regression suite from the repository root in the project virtual environ
 python -m pytest -q
 ```
 
-Browser regressions in `tests/browser/` check person-name and identifier escaping in
-Chromium. They require the optional development tool Playwright and its Chromium
-browser; pytest skips this module if the Playwright Python package is absent.
-Run them explicitly in an environment with those tools installed:
+Browser tests in `tests/browser/` cover live assignment controls, modality
+watermarks, schedule editing, workload views, clipboard behaviour and name
+escaping. Install Playwright and its Chromium browser to run these tests.
+Pytest skips them when the Playwright package is absent.
 
 ```bash
 python -m pytest -q tests/browser

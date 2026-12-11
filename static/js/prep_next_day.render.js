@@ -535,21 +535,12 @@ function renderEditModalContent() {
   const shifts = getModalShifts(group);
   const numShifts = shifts.length;
   const duplicateBadge = numShifts > 1 ? `<span class="duplicate-badge">${numShifts}x</span>` : '';
-  const borderColor = tab === 'today' ? (UI_COLORS.today_tab || '#28a745') : (UI_COLORS.tomorrow_tab || '#ffc107');
 
   // Header with worker name
-  html += `<div style="margin-bottom: 1rem; padding: 0.75rem; background: #f8f9fa; border-radius: 8px;">
-    <div class="form-group" style="margin-bottom: 0;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem;">
-        <label style="font-weight: 600;">Worker</label>
-      </div>
-      <div style="font-size: 1rem; padding: 0.5rem; background: #e9ecef; border-radius: 4px;">
-        <strong>${escapedWorker}</strong> ${duplicateBadge}
-      </div>
-      <div style="margin-top: 0.4rem; font-size: 0.75rem; color: #666;">
-        Changes are saved only when you click <strong>Save Edits</strong>.
-      </div>
-    </div>
+  html += `<div class="edit-worker-summary">
+    <span>Worker</span>
+    <div><strong>${escapedWorker}</strong> ${duplicateBadge}</div>
+    <small>Changes are saved only when you click <strong>Save Edits</strong>.</small>
   </div>`;
 
   // Section title for existing shifts
@@ -586,15 +577,15 @@ function renderEditModalContent() {
     }
     timelineHtml += '</div>';
 
-    html += `<div style="margin-bottom: 1rem; padding: 0.75rem; border: 2px solid ${borderColor}; border-radius: 8px; background: #fafafa;">
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-  <span style="font-weight: 600; color: #333;">Shift ${shiftIdx + 1}${isGapEntry ? ' <span style="background:#f8d7da;color:#721c24;padding:0.1rem 0.3rem;border-radius:3px;font-size:0.7rem;">GAP</span>' : ''}</span>
+    html += `<div class="edit-shift-card">
+<div class="edit-shift-head">
+  <span>Shift ${shiftIdx + 1}${isGapEntry ? ' <span style="background:#f8d7da;color:#721c24;padding:0.1rem 0.3rem;border-radius:3px;font-size:0.7rem;">GAP</span>' : ''}</span>
   <div style="display:flex; gap:0.35rem; align-items:center;">
-    ${isEditable ? `<button class="btn btn-small" style="background: #dc3545; color: white;" onclick="deleteShiftFromModal(${shiftIdx})">✕ Delete</button>` : ''}
+    ${isEditable ? `<button class="btn btn-small" onclick="deleteShiftFromModal(${shiftIdx})">✕ Delete</button>` : ''}
   </div>
 </div>
 
-<div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 0.5rem;">
+<div class="edit-shift-fields">
   <div style="flex: 1; min-width: 180px;">
     <label style="font-size: 0.75rem; color: #666; display: block;">Shift / Task</label>
     <select id="edit-shift-${shiftIdx}-task" ${shiftIdx === 0 ? 'data-initial-focus' : ''} onchange="onEditShiftTaskChange(${shiftIdx}, this.value)" style="width: 100%; padding: 0.4rem; font-size: 0.85rem;" ${isEditable ? '' : 'disabled'}>
@@ -710,7 +701,7 @@ function renderEditModalContent() {
   // Add New Shift/Gap section is available from edit mode, but collapsed so
   // the popup remains centered on the worker's current table state.
   if (isEditable) {
-    html += `<details class="edit-modal-add-shift" style="margin-bottom: 1rem; padding: 0.75rem; background: #f6fbf7; border: 1px solid #b8dfc2; border-radius: 8px;">
+    html += `<details class="edit-modal-add-shift">
   <summary style="cursor:pointer; font-weight: 600; color: #155724;">+ Add New Shift / Gap</summary>
   <div style="margin-top: 0.75rem;">
   <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 0.5rem;">

@@ -226,6 +226,7 @@
           {% if item.show_strict_button %}
           <button type="button"
             class="btn assignment-btn skill-strict-btn"
+            {% if item.manual_strict_select %}aria-haspopup="dialog" aria-controls="workerSelectModal"{% endif %}
             onclick="getNextAssignment('{{ item.slug }}', '{{ item.label }}', true, {{ 'true' if item.manual_strict_select else 'false' }})"
             aria-label="Strikte Zuweisung"
             title="Strikte Zuweisung">
@@ -247,6 +248,7 @@
           {% if item.show_strict_button %}
           <button type="button"
             class="btn assignment-btn skill-strict-btn"
+            {% if item.manual_strict_select %}aria-haspopup="dialog" aria-controls="workerSelectModal"{% endif %}
             onclick="getNextAssignment('{{ item.slug }}', '{{ item.label }}', true, {{ 'true' if item.manual_strict_select else 'false' }})"
             aria-label="Strikte Zuweisung"
             title="Strikte Zuweisung">
@@ -260,7 +262,7 @@
     {% include 'partials/strict_worker_select_modal.html' %}
     <div class="live-below">
       <div id="result" class="live-result" aria-live="polite">
-        <div class="live-result__empty">–</div>
+        <div class="live-result__empty">Assignment</div>
       </div>
       <div class="live-history" aria-label="Last assignments on this PC">
         <div class="live-history__title">Last assignments on this PC</div>

@@ -184,6 +184,7 @@
         {% if mod_key in regular_strict_button_modalities %}
         <button type="button"
           class="btn assignment-btn modality-strict-btn"
+          {% if mod_key in manual_strict_select_modalities %}aria-haspopup="dialog" aria-controls="workerSelectModal"{% endif %}
           onclick="getNextAssignment('{{ mod_key }}', true, {{ 'true' if mod_key in manual_strict_select_modalities else 'false' }})"
           aria-label="Strikte Zuweisung"
           title="Strikte Zuweisung">
@@ -220,7 +221,7 @@
     {% include 'partials/strict_worker_select_modal.html' %}
     <div class="live-below">
       <div id="result" class="live-result" aria-live="polite">
-        <div class="live-result__empty">–</div>
+        <div class="live-result__empty">Assignment</div>
       </div>
       <div class="live-history" aria-label="Last assignments on this PC">
         <div class="live-history__title">Last assignments on this PC</div>

@@ -4,6 +4,8 @@ import mimetypes
 import os
 from pathlib import Path
 import re
+from urllib.parse import unquote
+from xml.etree import ElementTree
 
 import pytest
 
@@ -80,6 +82,60 @@ def seed_schedule(page, tab, count=35):
     }''', {'tab': tab, 'count': count})
 
 
+@pytest.mark.parametrize('modality', ['ct', 'mr', 'xray'])
+def test_live_watermark_matches_selected_modality(page, modality):
+    p = page('/?modality=' + modality)
+    selected = p.locator('.header-selector [aria-current="page"]')
+    assert selected.get_attribute('data-modality') == modality
+    expected = selected.inner_text().strip().upper()
+    for width, height in [(1366, 768), (1920, 1080)]:
+        p.set_viewport_size({'width': width, 'height': height})
+        image = p.locator('body').evaluate('el => getComputedStyle(el).backgroundImage')
+        assert image.startswith('url("data:image/svg+xml')
+        tile = ElementTree.fromstring(unquote(image.split(',', 1)[1].removesuffix('")')))
+        labels = tile.findall('.//{http://www.w3.org/2000/svg}text')
+        assert labels and all(label.text == expected for label in labels)
+
+
+@pytest.mark.parametrize('path,chooser,direct', [
+    ('/?modality=ct', '#skill-btn-cvt', '#skill-btn-mdh'),
+    ('/by-skill?skill=cvt', '#mod-btn-ct', '#mod-btn-mr'),
+])
+def test_only_strict_buttons_that_open_a_dialog_have_an_arrow(page, monkeypatch, path, chooser, direct):
+    monkeypatch.setattr('routes.is_strict_button_visible', lambda skill, mod: True)
+    monkeypatch.setattr('routes.is_strict_manual_select_enabled', lambda skill, mod: (skill, mod) == ('cvt', 'ct'))
+    p = page(path)
+    manual = p.locator(chooser + ' + button')
+    automatic = p.locator(direct + ' + button')
+    arrow = "el => parseFloat(getComputedStyle(el, '::after').borderTopWidth)"
+    assert manual.evaluate(arrow) > 0
+    assert automatic.evaluate(arrow) == 0
+    manual.click()
+    assert p.locator('#workerSelectModal').is_visible()
+
+
+@pytest.mark.parametrize('width,height', [(1366, 768), (1920, 1080)])
+def test_two_shifts_and_save_fit_in_one_desktop_view(page, width, height):
+    p = page('/prep-tomorrow')
+    p.set_viewport_size({'width': width, 'height': height})
+    seed_schedule(p, 'tomorrow', 1)
+    p.evaluate('''() => {
+        const shifts = entriesData.tomorrow[0].tableShiftsArray;
+        shifts.push({...shifts[0], start_time: '16:00', end_time: '18:00'});
+        openEditModal('tomorrow', 0);
+    }''')
+    grids = p.locator('#modal-content .worker-skill-table:visible')
+    assert grids.count() == 2
+    left, right = [grid.bounding_box() for grid in grids.all()]
+    assert left['x'] + left['width'] <= right['x']
+    assert abs(left['y'] - right['y']) < 2
+    save = p.locator('#modal-save-button').bounding_box()
+    assert right['y'] + right['height'] <= save['y']
+    assert save['y'] + save['height'] <= height
+    assert p.locator('#modal-content').evaluate('el => el.scrollHeight <= el.clientHeight + 1')
+    assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
+
 @pytest.mark.parametrize('path', ['/prep-today', '/prep-tomorrow', '/worker-load'])
 def test_administration_menu_is_above_page_content(page, path):
     p = page(path)
@@ -89,6 +145,15 @@ def test_administration_menu_is_above_page_content(page, path):
     for i in range(links.count()):
         assert links.nth(i).evaluate('''el => {const r=el.getBoundingClientRect();
           return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}''')
+
+
+def test_log_page_has_one_sysadmin_sign_out_action(page):
+    p = page('/admin/logs', sysadmin=True)
+    buttons = p.locator('button', has_text='Sysadmin abmelden')
+    assert buttons.count() == 1
+    assert buttons.is_visible()
+    assert buttons.evaluate('el => el.form.method') == 'post'
+    assert buttons.evaluate('el => new URL(el.form.action).pathname') == '/sysadmin/logout'
 
 
 def test_compact_workload_has_one_table_row_per_worker(page):

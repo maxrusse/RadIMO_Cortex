@@ -1,9 +1,10 @@
 /**
  * RadIMO Cortex design system
  *
- * Loaded before the page-local <style> block, so page rules may refine it.
+ * These tokens and components load first. The desktop layout in cortex.css
+ * loads after the template styles.
  * Two themes are selected on <body>:
- *   .theme-live  – assignment and read-only schedule pages (bright, modality colours)
+ *   .theme-live  – assignment and read-only schedule pages (modality colours)
  *   .theme-admin – administration pages (neutral surfaces, dark header)
  * New components use the `ui-` prefix. Legacy shared classes (.card, .btn,
  * .status-message, strict worker modal) keep their previous behaviour because
@@ -21,53 +22,53 @@
 
 :root {
   /* Legacy variables still referenced by page styles */
-  --primary-color: #004892;
-  --primary-hover: #003670;
-  --success-color: #28a745;
+  --primary-color: var(--c-primary);
+  --primary-hover: var(--c-primary-strong);
+  --success-color: var(--c-success);
   --success-hover: #218838;
-  --danger-color: #dc3545;
+  --danger-color: var(--c-danger);
   --danger-hover: #c82333;
   --disabled-color: #888;
-  --body-bg: #edf1f5;
+  --body-bg: var(--c-page);
   --header-bg: #fff;
   --card-bg: #fff;
   --tab-bg: #fff;
   --tab-color: #000;
-  --text-dark: #333;
+  --text-dark: var(--c-ink);
   --box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 
   /* Design tokens */
-  --c-ink: #15232f;
-  --c-muted: #5d6d7c;
-  --c-faint: #8a98a6;
-  --c-line: #d7dfe7;
-  --c-line-strong: #b9c6d2;
-  --c-surface: #ffffff;
-  --c-surface-2: #f5f7fa;
-  --c-surface-3: #eaf0f5;
-  --c-page: #edf1f5;
-  --c-primary: #0b5c8e;
-  --c-primary-strong: #08466d;
-  --c-primary-soft: #e5eff7;
-  --c-success: #17784a;
-  --c-success-soft: #e4f4eb;
-  --c-warning: #9a5a09;
-  --c-warning-soft: #fdf1dc;
-  --c-danger: #b42318;
-  --c-danger-soft: #fdecea;
-  --c-scope-live: #17784a;
-  --c-scope-live-soft: #e7f5ed;
-  --c-scope-plan: #a35f00;
-  --c-scope-plan-soft: #fdf3e1;
-  --radius: 6px;
-  --radius-sm: 4px;
-  --shadow-1: 0 1px 2px rgba(16, 36, 56, 0.07);
-  --shadow-2: 0 8px 28px rgba(16, 36, 56, 0.18);
-  --fs-xs: 0.72rem;
-  --fs-sm: 0.8rem;
-  --fs-md: 0.875rem;
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --c-ink: #172e42;
+  --c-muted: #546a7c;
+  --c-faint: #8294a2;
+  --c-line: #d8e1e8;
+  --c-line-strong: #bdccd7;
+  --c-surface: #fff;
+  --c-surface-2: #f6f9fb;
+  --c-surface-3: #eaf0f4;
+  --c-page: #eff3f6;
+  --c-primary: #095f8e;
+  --c-primary-strong: #0d476c;
+  --c-primary-soft: #e3f1fa;
+  --c-success: #066a50;
+  --c-success-soft: #def4eb;
+  --c-warning: #8a5010;
+  --c-warning-soft: #fff2da;
+  --c-danger: #ac302b;
+  --c-danger-soft: #fff0ee;
+  --c-scope-live: #006c5a;
+  --c-scope-live-soft: #e0f3ed;
+  --c-scope-plan: #905512;
+  --c-scope-plan-soft: #fff2d6;
+  --radius: 8px;
+  --radius-sm: 5px;
+  --shadow-1: 0 1px 2px rgb(21 42 61 / 4%);
+  --shadow-2: 0 14px 40px rgb(16 38 55 / 19%), 0 3px 8px rgb(16 38 55 / 7%);
+  --fs-xs: .76rem;
+  --fs-sm: .825rem;
+  --fs-md: .89rem;
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --mono: Consolas, "SFMono-Regular", monospace;
 }
 
 /* ==========================================================================
@@ -1123,7 +1124,7 @@ body.theme-admin {
   background: #fff;
 }
 
-.live-result__empty { color: var(--c-muted); font-size: var(--fs-md); }
+.live-result__empty { color: #4c6578; font-size: 15px; font-weight: 600; }
 .live-result__person { color: var(--c-ink); font-size: 2.1rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; }
 .live-result__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1rem; margin-top: 0.3rem; color: var(--c-muted); font-size: 0.95rem; }
 .live-result__context { color: var(--c-ink); font-weight: 650; }
@@ -1458,7 +1459,3 @@ body.theme-admin {
 .theme-admin .btn-secondary:hover,
 .theme-admin .btn-outline:hover { background: var(--c-surface-2); }
 .theme-admin .btn-small { min-height: 24px; padding: 0.15rem 0.45rem; font-size: var(--fs-xs); }
-
-/* Before the first assignment the result area keeps its space but stays invisible */
-.live-result:has(> .live-result__empty) { border-color: transparent; background: transparent; }
-.live-result__empty { visibility: hidden; }
