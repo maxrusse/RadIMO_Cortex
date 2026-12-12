@@ -1254,7 +1254,7 @@ async function fetchTaskPreview(tab, payload) {
   return data;
 }
 
-function replaceDraftShiftPreviewState(shiftIdx, preview) {
+function replaceDraftShiftPreviewState(shiftIdx, preview, trainingEnabled) {
   if (!editPlanDraft || !editPlanDraft.shifts) return;
   const shift = editPlanDraft.shifts[shiftIdx];
   if (!shift) return;
@@ -1265,7 +1265,7 @@ function replaceDraftShiftPreviewState(shiftIdx, preview) {
     end_time: preview.end_time,
     Modifier: preview.modifier,
     counts_for_hours: preview.counts_for_hours,
-    training: preview.training,
+    training: trainingEnabled,
     row_type: preview.row_type,
   });
 
@@ -1279,9 +1279,9 @@ function replaceDraftShiftPreviewState(shiftIdx, preview) {
     existingModData.baseSkills = cloneSkillMap(
       previewBaseSkills[modKey] || existingModData.baseSkills || existingModData.skills || {}
     );
-    existingModData.skills = cloneSkillMap(
-      previewSkills[modKey] || existingModData.skills || existingModData.baseSkills || {}
-    );
+    const resolved = previewSkills[modKey] || existingModData.baseSkills;
+    resolvedTaskSkills.set(existingModData, cloneSkillMap(resolved));
+    existingModData.skills = applyTrainingToSkillMap(resolved, trainingEnabled);
   });
 }
 
@@ -1304,6 +1304,9 @@ async function refreshEditShiftFromPreview(shiftIdx, taskName, trainingEnabled =
     && draft.shifts[shiftIdx] === shift && editShiftPreviewRequests.get(shift) === requestId
     && JSON.stringify(shift) === stateAtRequest;
 
+  // The pending task determines which skills the checkbox can change.
+  const trainingControl = document.getElementById(`edit-shift-${shiftIdx}-training`);
+  if (trainingControl) trainingControl.disabled = true;
   let preview;
   try {
     preview = taskConfig.type === 'gap'
@@ -1311,17 +1314,22 @@ async function refreshEditShiftFromPreview(shiftIdx, taskName, trainingEnabled =
       : await fetchTaskPreview(tab, {
           worker: group.worker,
           task: taskName,
-          training: trainingEnabled !== null ? Boolean(trainingEnabled) : (shift.training !== false),
+          training: true, // Resolve task rules before applying the checkbox locally.
           mode: 'edit',
           current_shift: shift,
         });
   } catch (error) {
     if (!isCurrent()) return;
     throw error;
+  } finally {
+    if (trainingControl && editShiftPreviewRequests.get(shift) === requestId) {
+      trainingControl.disabled = Boolean(shift.is_gap_entry);
+    }
   }
 
   if (!isCurrent()) return;
-  replaceDraftShiftPreviewState(shiftIdx, preview);
+  const training = preview.row_type !== 'gap' && (trainingEnabled ?? (shift.training !== false));
+  replaceDraftShiftPreviewState(shiftIdx, preview, training);
   markDraftShiftMaterialized(shiftIdx);
   renderEditModalContent();
 }
@@ -1332,9 +1340,9 @@ function applyPreviewToAddWorkerTask(task, preview) {
   task.end_time = preview.end_time;
   task.modifier = preview.modifier;
   task.counts_for_hours = preview.counts_for_hours;
-  task.training = preview.training;
-  task.baseSkillsByModality = cloneSkillMap(preview.base_skills_by_modality || {});
-  task.skillsByModality = cloneSkillMap(preview.skills_by_modality || {});
+  if (preview.row_type === 'gap') task.training = false;
+  task.baseSkillsByModality = cloneSkillMap(preview.skills_by_modality || {});
+  rebuildAddWorkerTaskSkills(task);
 }
 
 async function refreshAddWorkerTaskPreview(idx) {
@@ -1354,7 +1362,7 @@ async function refreshAddWorkerTaskPreview(idx) {
     : await fetchTaskPreview(addWorkerModalState.tab, {
         worker: workerValue,
         task: task.task,
-        training: task.training !== false,
+        training: true,
         mode: 'new',
       });
   applyPreviewToAddWorkerTask(task, preview);
@@ -1461,27 +1469,23 @@ async function onEditShiftTaskChange(shiftIdx, taskName, options = {}) {
   }
 }
 
-async function onEditShiftTrainingChange(shiftIdx, trainingEnabled) {
-  const { tab, groupIdx } = currentEditEntry || {};
-  const group = entriesData[tab]?.[groupIdx];
-  if (!group) return;
+function onEditShiftTrainingChange(shiftIdx, trainingEnabled) {
+  const shift = getCurrentModalShift(shiftIdx);
+  if (!shift || shift.is_gap_entry) return;
 
-  const shift = getModalShifts(group)[shiftIdx];
-  if (!shift) return;
-
-  const taskName = document.getElementById(`edit-shift-${shiftIdx}-task`)?.value || shift.task;
-  if (!taskName) return;
-
-  const trainingEl = document.getElementById(`edit-shift-${shiftIdx}-training`);
-  if (trainingEl) {
-    trainingEl.checked = trainingEnabled;
-    updateTrainingToggleLabel(trainingEl);
-  }
-  try {
-    await refreshEditShiftFromPreview(shiftIdx, taskName, trainingEnabled);
-  } catch (error) {
-    showMessage('error', error.message);
-  }
+  // Update this shift in place so the other fields and the add-shift form stay intact.
+  applyEditPlanDraftShiftTraining(shiftIdx, trainingEnabled);
+  updateTrainingToggleLabel(document.getElementById(`edit-shift-${shiftIdx}-training`));
+  Object.entries(shift.modalities).forEach(([modKey, data]) => {
+    SKILLS.forEach(skill => {
+      const control = document.getElementById(`edit-shift-${shiftIdx}-${modKey}-skill-${skill}`);
+      if (!control) return;
+      const value = data.skills[skill] ?? -1;
+      control.value = displaySkillValue(value);
+      syncSkillValueControlClass(control, value);
+    });
+  });
+  applyModalEditModeUI();
 }
 
 // Delete shift from edit modal
@@ -1498,7 +1502,10 @@ async function deleteShiftFromModal(shiftIdx) {
   const isLastShift = shifts.length === 1;
   const workerLabel = getWorkerDisplayName(group.worker);
   const confirmMessage = isLastShift
-    ? window.RadimoUI.text(`Delete this shift (${shift.start_time}-${shift.end_time})? This is the last shift for ${workerLabel}, so the worker will be removed. Continue?`, `Diesen Dienst (${shift.start_time}–${shift.end_time}) löschen? Es ist der letzte Dienst von ${workerLabel}; die Person wird entfernt. Fortfahren?`)
+    ? window.RadimoUI.text(
+      `Delete the last shift for ${workerLabel} (${shift.start_time}–${shift.end_time})? You can add a replacement before saving. Saving without a shift removes this worker from the day’s schedule.`,
+      `Letzten Dienst von ${workerLabel} (${shift.start_time}–${shift.end_time}) löschen? Du kannst vor dem Speichern einen neuen Dienst hinzufügen. Speichern ohne Dienst entfernt die Person aus dem Tagesplan.`
+    )
     : window.RadimoUI.text(`Delete this shift (${shift.start_time}-${shift.end_time})?`, `Diesen Dienst (${shift.start_time}–${shift.end_time}) löschen?`);
 
   if (!confirm(confirmMessage)) return;
@@ -1509,6 +1516,7 @@ async function deleteShiftFromModal(shiftIdx) {
     editPlanDraft.shifts = updatedShifts;
   }
   renderEditModalContent();
+  if (isLastShift) document.getElementById('modal-add-task')?.focus();
 }
 
 
@@ -2218,22 +2226,14 @@ async function updateAddWorkerTask(idx, field, value) {
 
     const targetDay = getTargetWeekdayName(addWorkerModalState.tab || currentTab);
     Object.assign(task, buildAddWorkerTaskState(taskConfig, targetDay));
-  } else if (field === 'training') {
-    task.training = Boolean(value);
-    rebuildAddWorkerTaskSkills(task);
-  }
-
-  const workerInput = document.getElementById('add-worker-name-input');
-  const inputValue = workerInput ? workerInput.value.trim() : '';
-  const { id: workerId } = parseWorkerInput(inputValue);
-  if (field === 'task' || field === 'training') {
     try {
       await refreshAddWorkerTaskPreview(idx);
     } catch (error) {
       showMessage('error', error.message);
     }
-  } else if (workerId && WORKER_SKILLS[workerId]) {
-    applyRosterToSkillsByModality(task.skillsByModality, workerId, task.baseSkillsByModality);
+  } else if (field === 'training') {
+    task.training = Boolean(value);
+    rebuildAddWorkerTaskSkills(task);
   }
 
   renderAddWorkerModalContent();
@@ -2250,28 +2250,6 @@ function updateAddWorkerSkill(idx, modality, skill, value) {
   const baseValue = raw === 'w' ? 'w' : (parseInt(raw, 10) || 0);
   task.baseSkillsByModality[modality][skill] = baseValue;
   task.skillsByModality[modality][skill] = applyTrainingToSkillValue(baseValue, task.training !== false);
-}
-
-// Helper: use roster values as initial defaults; later manual edits remain authoritative.
-// Roster structure is modality-scoped: { modality: { skill: value } }
-function applyRosterToSkillsByModality(skillsByModality, workerName, baseSkillsByModality = null) {
-  if (!workerName || !WORKER_SKILLS[workerName]) return;
-  const workerRoster = WORKER_SKILLS[workerName];
-  MODALITIES.forEach(mod => {
-    const modKey = mod.toLowerCase();
-    if (!skillsByModality[modKey]) skillsByModality[modKey] = {};
-    if (baseSkillsByModality && !baseSkillsByModality[modKey]) baseSkillsByModality[modKey] = {};
-    // Get roster skills for this specific modality
-    const modalityRoster = workerRoster[modKey] || {};
-    SKILLS.forEach(skill => {
-      if (modalityRoster[skill] === -1) {
-        skillsByModality[modKey][skill] = -1;
-        if (baseSkillsByModality) {
-          baseSkillsByModality[modKey][skill] = -1;
-        }
-      }
-    });
-  });
 }
 
 function rebuildAddWorkerTaskSkills(task) {

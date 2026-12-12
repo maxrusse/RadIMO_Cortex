@@ -459,3 +459,57 @@ def test_new_modality_inherits_modifier_and_successful_edits_survive_partial_sav
     }''')
     assert result == [['ct'], 1.5, 1]
     assert p.locator('input[data-tab="today"][data-mod="mr"][data-row="0"][data-skill="gyn"]').input_value() == '1'
+
+
+def test_shift_help_follows_language_in_all_shift_forms(page):
+    p = page('/prep-today')
+    seed_schedule(p, 'today', 1)
+    p.evaluate("openEditModal('today', 0)")
+    labels = p.locator('.shift-field-label')
+    assert labels.count() == 8
+    for language, words in [('de', ['Aufgabe', 'Arbeitslast', 'Dienstzeit', 'ausgeschlossen']),
+                            ('en', ['task', 'workload', 'shift hours', 'excludes'])]:
+        p.evaluate('lang => RadimoI18n.setLanguage(lang)', language)
+        titles = labels.evaluate_all('labels => labels.map(label => label.title)')
+        assert all(word in title for word, title in zip(words * 2, titles))
+        assert p.locator('#edit-shift-0-training').evaluate('el => el.parentElement.title') == titles[3]
+    p.evaluate("openAddWorkerModal('today')")
+    p.evaluate("RadimoI18n.setLanguage('de')")
+    assert labels.count() == 4
+    assert 'ausgeschlossen' in labels.last.get_attribute('title')
+
+
+@pytest.mark.parametrize('tab,path', [('today', '/prep-today'), ('tomorrow', '/prep-tomorrow')])
+def test_last_shift_delete_opens_replacement_inside_same_popup(page, tab, path):
+    p = page(path)
+    seed_schedule(p, tab, 1)
+    p.evaluate('''tab => {
+        window.confirm = () => true;
+        window.saved = [];
+        postJsonWithSnapshot = async (_, url, body) => { saved.push(body); return {}; };
+        loadData = async () => {};
+        fetchTaskPreview = async () => ({
+            task:'Dienst', row_type:'shift', start_time:'10:00', end_time:'18:00',
+            modifier:1, training:true, counts_for_hours:true, skills_by_modality:{ct:{aou:1}}
+        });
+        const shifts = entriesData[tab][0].tableShiftsArray;
+        shifts.push({...shifts[0], start_time:'16:00', end_time:'18:00'});
+        openEditModal(tab, 0);
+    }''', tab)
+    modal = p.locator('#edit-modal.show')
+    delete = modal.locator('button[onclick^="deleteShiftFromModal"]')
+    delete.last.click()
+    assert modal.locator('.edit-modal-add-shift[open]').count() == 0
+    delete.first.click()
+    assert modal.locator('.edit-empty-plan').is_visible()
+    assert modal.locator('#modal-add-task').is_visible()
+    assert p.evaluate('document.activeElement.id') == 'modal-add-task'
+    modal.locator('#modal-add-submit').click(timeout=3000)
+    assert modal.locator('.edit-shift-card').count() == 1
+    assert modal.locator('.edit-empty-plan').count() == 0
+    assert p.evaluate('saved') == []
+    modal.locator('#modal-save-button').click()
+    saved = p.evaluate('saved')
+    assert len(saved) == 1
+    assert saved[0]['worker'] == 'Synthetic 00 (T0)'
+    assert [s['start_time'] for s in saved[0]['shifts']] == ['10:00']

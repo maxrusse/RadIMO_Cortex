@@ -425,6 +425,8 @@ body .edit-table tbody .grid-cell:focus-within { outline: 2px solid #185c88; out
 }
 .edit-shift-head .btn { background: white; border: 1px solid #e1beba; color: var(--c-danger); }
 .edit-shift-head .btn:hover { background: var(--c-danger-soft); }
+.shift-field-label { display: block; font-size: .75rem; color: #666; cursor: help; }
+.shift-field-label span { color: #21648b; font-weight: 600; }
 .edit-shift-fields { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-end; margin-bottom: .5rem; }
 #modal-content :is(input[type=text], input[type=time], select):not(.skill-value-select) {
   min-width: 0; max-width: 100%; min-height: 31px; border: 1px solid var(--c-line-strong) !important;
@@ -434,6 +436,7 @@ body .edit-table tbody .grid-cell:focus-within { outline: 2px solid #185c88; out
 #modal-content .worker-skill-table :is(th, td) { border-color: var(--c-line); padding: 4px 2px; }
 #modal-content .worker-skill-table .skill-header { font-size: 11px; font-weight: 600; }
 #modal-content .worker-skill-table td select { font-size: 12px; width: 45px; border-radius: 4px; }
+.edit-empty-plan { margin: .5rem 0; color: #854407; font-weight: 600; }
 .edit-modal-add-shift { padding: .75rem; background: #eef8f3; border: 1px solid #b1d6c6; border-radius: 8px; }
 
 @media (min-width: 1024px) {

@@ -264,3 +264,96 @@ def test_saved_passive_worker_gets_explicit_filter_feedback(popup):
     page.evaluate('() => saveModalChanges()')
     assert page.evaluate('sent[0].shifts.length') == 1
     assert 'durch die aktuellen Filter ausgeblendet' in page.evaluate('messages[messages.length-1].text')
+
+
+@pytest.mark.parametrize('tab', ['today', 'tomorrow'])
+def test_existing_shift_training_preserves_manual_edits_after_save(popup, save_and_reload, tab):
+    page = popup
+    from routes import _df_to_api_response
+
+    page.add_script_tag(path=str(ROOT / 'static/js/timeline_feed.js'))
+    page.evaluate("tab => setup('shift', tab)", tab)
+    page.locator('#edit-shift-0-start').fill('09:30')
+    page.locator('#edit-shift-0-end').fill('15:45')
+    page.locator('#edit-shift-0-modifier').select_option('1.5')
+    page.locator('#edit-shift-0-counts-hours').uncheck()
+    weighted = page.locator('#edit-shift-0-ct-skill-aou')
+    weighted.select_option('w')
+    page.locator('#edit-shift-0-ct-skill-cvt').select_option('0')
+    toggle = page.locator('#edit-shift-0-training')
+    toggle.uncheck()
+    assert weighted.input_value() == '-1'
+    toggle.check()
+    assert weighted.input_value() == 'w'
+    toggle.uncheck()
+    assert page.evaluate('pending.length') == 1  # Only the initial add-shift preview.
+    page.evaluate('saveModalChanges()')
+    payload = page.evaluate('sent[0]')
+    frames = save_and_reload(payload, tab)
+    row = frames['ct'].iloc[0]
+    assert str(row['start_time'])[:5] == '09:30'
+    assert str(row['end_time'])[:5] == '15:45'
+    assert float(row['Modifier']) == 1.5
+    assert not row['counts_for_hours']
+    assert not row['training']
+    assert [str(row[s]) for s in ('aou', 'cvt', 'mdh')] == ['-1', '0', '1']
+
+    data = {mod: _df_to_api_response(frame, mod) for mod, frame in frames.items()}
+    page.evaluate('''([tab, data]) => {
+        entriesData[tab] = buildEntriesByWorker(data, tab).entries;
+        openEditModal(tab, 0);
+    }''', [tab, data])
+    assert not toggle.is_checked()
+    assert not page.locator('#edit-shift-0-counts-hours').is_checked()
+    page.locator('#edit-shift-0-end').fill('16:00')
+    page.evaluate('saveModalChanges()')
+    assert page.evaluate('sent[1].shifts[0].training') is False
+
+
+def test_training_uses_task_skills_and_preserves_manual_overrides(popup):
+    page = popup
+    page.evaluate('''() => {
+        setup('shift');
+        window.taskRequest = refreshEditShiftFromPreview(0, 'Dienst', false);
+    }''')
+    assert page.locator('#edit-shift-0-training').is_disabled()
+    page.evaluate('''async () => {
+        pending[1]({ok:true, json:async () => ({
+            task:'Dienst', row_type:'shift', start_time:'08:00', end_time:'16:00',
+            modifier:1, training:true, counts_for_hours:true,
+            base_skills_by_modality:{ct:{aou:1, cvt:1, mdh:1}},
+            skills_by_modality:{ct:{aou:'w', cvt:-1, mdh:1}}
+        })});
+        await window.taskRequest;
+    }''')
+    assert page.locator('#edit-shift-0-training').is_enabled()
+    assert page.locator('#edit-shift-0-ct-skill-aou').input_value() == '-1'
+    page.locator('#edit-shift-0-ct-skill-mdh').select_option('0')
+    page.locator('#edit-shift-0-training').check()
+    assert [page.locator('#edit-shift-0-ct-skill-' + s).input_value()
+            for s in ('aou', 'cvt', 'mdh')] == ['w', '-1', '0']
+
+
+def test_add_worker_training_keeps_custom_settings(popup):
+    page = popup
+    page.evaluate('''async () => {
+        openAddWorkerModal('today');
+        document.getElementById('add-worker-name-input').value = 'Synthetic (TEST)';
+        // The task preview includes an explicit override of a roster exclusion.
+        WORKER_SKILLS.TEST = {ct:{aou:-1}};
+        const preview = refreshAddWorkerTaskPreview(0);
+        deliver(0, 'w');
+        await preview;
+        await updateAddWorkerTask(0, 'start_time', '09:30');
+        await updateAddWorkerTask(0, 'modifier', 1.5);
+        await updateAddWorkerTask(0, 'counts_for_hours', false);
+        updateAddWorkerSkill(0, 'ct', 'cvt', '0');
+    }''')
+    toggle = page.locator('#add-worker-training-0')
+    toggle.uncheck()
+    assert page.evaluate('addWorkerModalState.tasks[0].skillsByModality.ct.aou') == -1
+    toggle.check()
+    assert page.evaluate('pending.length') == 1
+    task = page.evaluate('addWorkerModalState.tasks[0]')
+    assert task['skillsByModality']['ct'] == {'aou': 'w', 'cvt': 0, 'mdh': 'w'}
+    assert (task['start_time'], task['modifier'], task['counts_for_hours']) == ('09:30', 1.5, False)

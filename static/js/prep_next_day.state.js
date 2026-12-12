@@ -300,6 +300,10 @@ function pruneSyntheticEmptyEditPlanDraft() {
   });
 }
 
+// Task overrides can differ from the roster baseline used for future task changes.
+// Keep the resolved skills for this task in memory only, before masking weighted skills.
+const resolvedTaskSkills = new WeakMap();
+
 function updateEditPlanDraftShiftSkill(shiftIdx, modKey, skill, value, trainingEnabled = null) {
   if (!editPlanDraft || !editPlanDraft.shifts) return null;
   const shift = editPlanDraft.shifts[shiftIdx];
@@ -311,6 +315,8 @@ function updateEditPlanDraftShiftSkill(shiftIdx, modKey, skill, value, trainingE
     modData.baseSkills = cloneSkillMap(modData.skills || {});
   }
   modData.baseSkills[skill] = value;
+  const resolved = resolvedTaskSkills.get(modData);
+  if (resolved) resolved[skill] = value;
   const training = trainingEnabled === null ? shift.training !== false : Boolean(trainingEnabled);
   const effectiveValue = applyTrainingToSkillValue(value, training);
   modData.skills[skill] = effectiveValue;
@@ -327,7 +333,7 @@ function applyEditPlanDraftShiftTraining(shiftIdx, trainingEnabled) {
     if (!modData.baseSkills) {
       modData.baseSkills = cloneSkillMap(modData.skills || {});
     }
-    modData.skills = applyTrainingToSkillMap(modData.baseSkills, shift.training);
+    modData.skills = applyTrainingToSkillMap(resolvedTaskSkills.get(modData) || modData.baseSkills, shift.training);
   });
   return shift;
 }

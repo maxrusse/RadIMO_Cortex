@@ -1,3 +1,15 @@
+const SHIFT_FIELDS = {
+  task: { label: 'Shift / Task', help: 'Choosing a task loads its times, workload factor, hour setting and skills.' },
+  modifier: { label: 'Shift Load Modifier', help: 'Sets the target workload. 0.5 means half the usual load, 1.0 the usual load and 1.5 a higher load.' },
+  hours: { label: 'Hrs Count', help: 'Counts shift hours when calculating workload per hour. Clearing this box still allows assignments. Breaks are always excluded.' },
+  training: { label: 'Training', help: 'Allows assignments for skills marked w. Clearing this box excludes those skills (−1) for this shift.' },
+};
+
+function renderShiftLabel(field) {
+  const { label, help } = SHIFT_FIELDS[field];
+  return `<label class="shift-field-label" title="${help}">${label} <span aria-hidden="true">ⓘ</span></label>`;
+}
+
 // Helper: Render a skill select element with standard options
 function renderSkillSelect(id, value, onchangeHandler, options = {}) {
   const val = normalizeSkillValueJS(value);
@@ -554,11 +566,13 @@ function renderEditModalContent() {
     <small>Changes are saved only when you click <strong>Save Edits</strong>.</small>
   </div>`;
 
-  // Section title for existing shifts
-  html += `<div style="margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
-    <label style="font-weight: 600; font-size: 1rem;">Existing Shifts/Tasks</label>
-  </div>`;
-
+  if (numShifts) {
+    html += `<div style="margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
+      <label style="font-weight: 600; font-size: 1rem;">Existing Shifts/Tasks</label>
+    </div>`;
+  } else {
+    html += `<p class="edit-empty-plan" role="status">Add a replacement shift below. Saving without a shift removes this worker from the day’s schedule.</p>`;
+  }
 
   // Render each existing shift section (like Add Worker task cards)
   shifts.forEach((shift, shiftIdx) => {
@@ -592,13 +606,13 @@ function renderEditModalContent() {
 <div class="edit-shift-head">
   <span>Shift ${shiftIdx + 1}${isGapEntry ? ' <span style="background:#f8d7da;color:#721c24;padding:0.1rem 0.3rem;border-radius:3px;font-size:0.7rem;">GAP</span>' : ''}</span>
   <div style="display:flex; gap:0.35rem; align-items:center;">
-    ${isEditable ? `<button class="btn btn-small" onclick="deleteShiftFromModal(${shiftIdx})">✕ Delete</button>` : ''}
+    ${isEditable ? `<button type="button" class="btn btn-small" onclick="deleteShiftFromModal(${shiftIdx})">✕ Delete</button>` : ''}
   </div>
 </div>
 
 <div class="edit-shift-fields">
   <div style="flex: 1; min-width: 180px;">
-    <label style="font-size: 0.75rem; color: #666; display: block;">Shift / Task</label>
+    ${renderShiftLabel('task')}
     <select id="edit-shift-${shiftIdx}-task" ${shiftIdx === 0 ? 'data-initial-focus' : ''} onchange="onEditShiftTaskChange(${shiftIdx}, this.value)" style="width: 100%; padding: 0.4rem; font-size: 0.85rem;" ${isEditable ? '' : 'disabled'}>
       ${renderTaskOptionsWithGroups(shift.task || '', true, false, null, { start: shift.start_time, end: shift.end_time })}
     </select>
@@ -617,7 +631,7 @@ function renderEditModalContent() {
   </div>
 
   <div style="min-width: 70px;">
-    <label style="font-size: 0.75rem; color: #666; display: block;">Shift Load Modifier</label>
+    ${renderShiftLabel('modifier')}
     <select id="edit-shift-${shiftIdx}-modifier" style="padding: 0.4rem; font-size: 0.85rem;"
       onchange="updateShiftFromModal(${shiftIdx}, { Modifier: parseFloat(this.value) })" ${isEditable ? '' : 'disabled'}>
       <option value="0.3" ${shift.modifier === 0.3 ? 'selected' : ''}>0.3x (~30% load)</option>
@@ -637,16 +651,16 @@ function renderEditModalContent() {
   </div>
 
   <div style="min-width: 100px;">
-    <label style="font-size: 0.75rem; color: #666; display: block;">Hrs Count</label>
-    <label class="hours-toggle" title="Checked = hours count towards load balancing. Unchecked = hours do NOT count.">
+    ${renderShiftLabel('hours')}
+    <label class="hours-toggle" title="${SHIFT_FIELDS.hours.help}">
       <input type="checkbox" id="edit-shift-${shiftIdx}-counts-hours" ${shift.counts_for_hours !== false ? 'checked' : ''} onchange="updateHoursToggleLabel(this); updateShiftFromModal(${shiftIdx}, { counts_for_hours: this.checked })" ${isEditable ? '' : 'disabled'}>
       <span class="hours-toggle-label ${shift.counts_for_hours !== false ? 'counts' : 'no-count'}">${shift.counts_for_hours !== false ? 'Counts' : 'No count'}</span>
     </label>
   </div>
 
   <div style="min-width: 115px;">
-    <label style="font-size: 0.75rem; color: #666; display: block;">Training</label>
-    <label class="hours-toggle" title="Checked = weighted skills stay as configured. Unchecked = weighted skills on this row become -1.">
+    ${renderShiftLabel('training')}
+    <label class="hours-toggle" title="${SHIFT_FIELDS.training.help}">
       <input type="checkbox" id="edit-shift-${shiftIdx}-training" ${shift.training !== false ? 'checked' : ''} onchange="onEditShiftTrainingChange(${shiftIdx}, this.checked)" ${isEditable && !isGapEntry ? '' : 'disabled'}>
       <span class="hours-toggle-label ${shift.training !== false ? 'counts' : 'no-count'}" data-role="training-label">${shift.training !== false ? 'Training on' : 'Training off'}</span>
     </label>
@@ -709,15 +723,13 @@ function renderEditModalContent() {
 
 
 
-  // Add New Shift/Gap section is available from edit mode, but collapsed so
-  // the popup remains centered on the worker's current table state.
   if (isEditable) {
-    html += `<details class="edit-modal-add-shift">
+    html += `<details class="edit-modal-add-shift"${numShifts ? '' : ' open'}>
   <summary style="cursor:pointer; font-weight: 600; color: #155724;">+ Add New Shift / Gap</summary>
   <div style="margin-top: 0.75rem;">
   <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 0.5rem;">
 <div style="flex: 1; min-width: 180px;">
-  <label style="font-size: 0.75rem; color: #666; display: block;">Shift / Task</label>
+  ${renderShiftLabel('task')}
   <select id="modal-add-task" onchange="onModalTaskChange()" style="width: 100%; padding: 0.4rem; font-size: 0.85rem;">
     ${renderTaskOptionsWithGroups('', true, true)}
   </select>
@@ -731,7 +743,7 @@ function renderEditModalContent() {
   <input type="time" id="modal-add-end" value="15:00" style="padding: 0.4rem; font-size: 0.85rem;">
 </div>
 <div style="min-width: 70px;">
-  <label style="font-size: 0.75rem; color: #666; display: block;">Shift Load Modifier</label>
+  ${renderShiftLabel('modifier')}
   <select id="modal-add-modifier" style="padding: 0.4rem; font-size: 0.85rem;">
     <option value="0.3">0.3x (~30% load)</option>
     <option value="0.5">0.5x</option>
@@ -749,15 +761,15 @@ function renderEditModalContent() {
   </select>
 </div>
 <div style="min-width: 100px;">
-  <label style="font-size: 0.75rem; color: #666; display: block;">Hrs Count</label>
-  <label class="hours-toggle" title="Checked = hours count towards load balancing. Unchecked = hours do NOT count.">
+  ${renderShiftLabel('hours')}
+  <label class="hours-toggle" title="${SHIFT_FIELDS.hours.help}">
     <input type="checkbox" id="modal-add-counts-hours" checked onchange="updateHoursToggleLabel(this)">
     <span class="hours-toggle-label counts">Counts</span>
   </label>
 </div>
 <div style="min-width: 115px;">
-  <label style="font-size: 0.75rem; color: #666; display: block;">Training</label>
-  <label class="hours-toggle" title="Checked = weighted skills stay as configured. Unchecked = weighted skills on this added shift become -1.">
+  ${renderShiftLabel('training')}
+  <label class="hours-toggle" title="${SHIFT_FIELDS.training.help}">
     <input type="checkbox" id="modal-add-training" checked onchange="onModalAddTrainingChange(this.checked); updateTrainingToggleLabel(this)">
     <span class="hours-toggle-label counts" data-role="training-label">Training on</span>
   </label>
@@ -852,7 +864,7 @@ function renderAddWorkerModalContent(containerId = addWorkerModalState.container
 
       <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 0.5rem;">
         <div style="flex: 1; min-width: 180px;">
-          <label style="font-size: 0.75rem; color: #666; display: block;">Shift / Task</label>
+          ${renderShiftLabel('task')}
           <select onchange="updateAddWorkerTask(${idx}, 'task', this.value)" style="width: 100%; padding: 0.4rem; font-size: 0.85rem;">
             ${renderTaskOptionsWithGroups(task.task, true, false, null, { start: task.start_time, end: task.end_time })}
           </select>
@@ -869,7 +881,7 @@ function renderAddWorkerModalContent(containerId = addWorkerModalState.container
         </div>
 
         <div style="min-width: 70px;">
-          <label style="font-size: 0.75rem; color: #666; display: block;">Shift Load Modifier</label>
+          ${renderShiftLabel('modifier')}
           <select onchange="updateAddWorkerTask(${idx}, 'modifier', parseFloat(this.value))" style="padding: 0.4rem; font-size: 0.85rem;">
             <option value="0.3" ${task.modifier === 0.3 ? 'selected' : ''}>0.3x (~30% load)</option>
             <option value="0.5" ${task.modifier === 0.5 ? 'selected' : ''}>0.5x</option>
@@ -888,16 +900,16 @@ function renderAddWorkerModalContent(containerId = addWorkerModalState.container
         </div>
 
         <div style="min-width: 100px;">
-          <label style="font-size: 0.75rem; color: #666; display: block;">Hrs Count</label>
-          <label class="hours-toggle" title="Checked = hours count towards load balancing. Unchecked = hours do NOT count.">
+          ${renderShiftLabel('hours')}
+          <label class="hours-toggle" title="${SHIFT_FIELDS.hours.help}">
             <input type="checkbox" onchange="updateAddWorkerTask(${idx}, 'counts_for_hours', this.checked); updateHoursToggleLabel(this)" ${task.counts_for_hours !== false ? 'checked' : ''}>
             <span class="hours-toggle-label ${task.counts_for_hours !== false ? 'counts' : 'no-count'}">${task.counts_for_hours !== false ? 'Counts' : 'No count'}</span>
           </label>
         </div>
 
         <div style="min-width: 115px;">
-          <label style="font-size: 0.75rem; color: #666; display: block;">Training</label>
-          <label class="hours-toggle" title="Checked = weighted skills stay as configured. Unchecked = weighted skills on this task become -1.">
+          ${renderShiftLabel('training')}
+          <label class="hours-toggle" title="${SHIFT_FIELDS.training.help}">
             <input type="checkbox" id="add-worker-training-${idx}" onchange="updateAddWorkerTask(${idx}, 'training', this.checked); updateTrainingToggleLabel(this)" ${task.training !== false ? 'checked' : ''} ${isGapTask(task.task) ? 'disabled' : ''}>
             <span class="hours-toggle-label ${task.training !== false ? 'counts' : 'no-count'}" data-role="training-label">${task.training !== false ? 'Training on' : 'Training off'}</span>
           </label>
