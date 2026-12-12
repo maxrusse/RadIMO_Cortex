@@ -125,6 +125,9 @@
   document.addEventListener('keydown', event => {
     const dialog = topDialog();
     if (!dialog) return;
+    // An open combobox handles selection and dismissal before the dialog does.
+    if (event.target.matches('[role="combobox"][aria-expanded="true"]') &&
+        (event.key === 'Escape' || event.key === 'Enter')) return;
     if (event.key === 'Tab') handleTab(event, dialog);
     else if (event.key === 'Enter') handleEnter(event, dialog);
     else if (event.key === 'Escape') {

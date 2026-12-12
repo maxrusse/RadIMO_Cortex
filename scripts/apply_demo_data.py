@@ -30,35 +30,30 @@ BUTTON_WEIGHTS_PATH = DATA_DIR / "button_weights.json"
 WORKER_ROSTER_PATH = DATA_DIR / "worker_skill_roster.json"
 
 DEMO_WEIGHTS_PATH = ROOT / "test_data" / "demo" / "button_weights_demo.json"
-SKILLS = ["notfall", "privat", "gyn", "mdh", "aou", "cvt"]
+SKILLS = ["notfall", "privat", "gyn", "mdh", "aou", "cvt", "kinder"]
 MODALITIES = ["ct", "mr", "xray"]
 
 
 DEMO_ACTIVITY_PLAN: list[tuple[str, list[str]]] = [
-    ("Assistent Notfall", ["KM15", "HB16", "LV08"]),
-    ("UNZ Assistent", ["MS11"]),
-    ("OA CT", ["AK18"]),
-    ("OA MR", ["CP20", "TN31"]),
-    ("SBZ: Privatbefundung", ["TY33"]),
-    ("OA / FA Chir", ["ER14", "FH19"]),
+    ("Assistent Notfall", ["KM15", "HB16", "LV08", "MS11"]),
+    ("SBZ: Privatbefundung", ["TY33", "AK18", "CP20", "TN31"]),
     ("Chir Assistent", ["XR41", "YK42"]),
-    ("Assistent Gyn", ["MG17"]),
-    ("SBZ: Abdomen/Onko/Uro", ["OB22"]),
-    ("SBZ: Cardio/Vask/Thorax", ["PK12"]),
-    ("SBZ: Abdomen/Onko/Uro", ["QL10"]),
-    ("SBZ: Muskel-Skelett/Hals/Derma", ["RM13"]),
-    ("SBZ: Muskel-Skelett/Hals/Derma", ["ST27"]),
+    ("Gynarzt", ["MG17"]),
+    ("Kinderarzt", ["ER14"]),
+    ("SBZ: Abdomen/Onko/Uro", ["OB22", "QL10"]),
+    ("SBZ: Cardio/Vaskulär/Thorax", ["PK12", "FH19"]),
+    ("SBZ: MSK/Derma/HNO", ["RM13", "ST27"]),
     ("SBZ: Spätdienst", ["UV09"]),
     ("3. Dienst", ["WX07"]),
 ]
 
 # Weekday-aware gap activities guarantee visible split/blocked schedule rows.
 GAP_BY_WEEKDAY = {
-    0: "Mult. Myelom Board (Mo 15:30)",
+    0: "Mult. Myelom Board (Mo 15:15)",
     1: "Emphysem-Board, Di 16:00 Uhr",
     2: "ILD-Board (Mi 15:00, 14-tägig)",
     3: "Uro-Board (Do 14:30)",
-    4: "IPOK (Fr 13 Uhr, Konf.raum 5)",
+    4: "PJ Unterricht",
     5: "SBZ: Geräteassistenz",
     6: "SBZ: Geräteassistenz",
 }
@@ -96,8 +91,8 @@ DEMO_WORKERS: list[dict[str, Any]] = [
     {"id": "CP20", "name": "Dr. Claudia Peters (CP20)", "overrides": {"privat_mr": 1}},
     {"id": "TN31", "name": "Dr. Theo Noll (TN31)", "overrides": {"privat_mr": 1}},
     {"id": "TY33", "name": "Dr. Tilda Young (TY33)", "overrides": {"privat_ct": 1, "privat_mr": 1}},
-    {"id": "ER14", "name": "Dr. Eva Richter (ER14)", "overrides": {"privat_xray": 1}},
-    {"id": "FH19", "name": "Dr. Felix Hartmann (FH19)", "overrides": {"privat_xray": 1}},
+    {"id": "ER14", "name": "Dr. Eva Richter (ER14)", "overrides": {"kinder_xray": 1}},
+    {"id": "FH19", "name": "Dr. Felix Hartmann (FH19)", "overrides": {"cvt_ct": 1, "cvt_mr": 1, "cvt_xray": 1}},
     {
         "id": "XR41",
         "name": "Dr. Xenia Reuter (XR41)",
@@ -169,6 +164,8 @@ def _gap_activity_for_day(day: date) -> str:
 def _write_demo_master_csv(target: date, preload: date) -> dict[str, int]:
     UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
     worker_catalog = _build_worker_catalog()
+    # The importer appends Personalnummer to the name. The roster uses the full label.
+    names = {key: worker["name"].removesuffix(f" ({key})") for key, worker in worker_catalog.items()}
     rows: list[list[str]] = []
 
     # Activities intentionally map to rules already present in config.yaml.
@@ -176,13 +173,13 @@ def _write_demo_master_csv(target: date, preload: date) -> dict[str, int]:
         ds = current_day.strftime("%d.%m.%Y")
         for activity, worker_ids in DEMO_ACTIVITY_PLAN:
             for worker_id in worker_ids:
-                worker = worker_catalog[worker_id]
-                rows.append([ds, activity, worker["name"], worker_id, "VM"])
+                part = "NM" if activity == "SBZ: Spätdienst" else "VM"
+                rows.append([ds, activity, names[worker_id], worker_id, part])
 
         # Add one split-shift gap worker and one standalone gap worker.
         day_gap = _gap_activity_for_day(current_day)
-        rows.append([ds, day_gap, worker_catalog["PK12"]["name"], "PK12", "VM"])
-        rows.append([ds, day_gap, worker_catalog["GP40"]["name"], "GP40", "VM"])
+        rows.append([ds, day_gap, names["PK12"], "PK12", "VM"])
+        rows.append([ds, day_gap, names["GP40"], "GP40", "VM"])
 
     with MASTER_CSV_PATH.open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)

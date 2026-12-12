@@ -432,6 +432,7 @@
     }
 
     function renderResultPanel(person, context) {
+      person = LiveHistory.displayPerson(person);
       const resultDiv = document.getElementById('result');
       resultDiv.className = 'live-result';
       resultDiv.innerHTML = `

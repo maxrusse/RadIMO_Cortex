@@ -18,6 +18,11 @@
     return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
+  // Some stored demo results already contain the same personnel ID twice.
+  function displayPerson(person) {
+    return String(person || '').replace(/(\([^()]+\))(?:\s+\1)+$/, '$1');
+  }
+
   function abbreviationOf(person) {
     const match = String(person || '').match(/\(([^)]+)\)\s*$/) || String(person || '').match(/\(([^)]+)\)/);
     return match ? match[1] : '';
@@ -26,7 +31,9 @@
   function load() {
     try {
       const entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      return Array.isArray(entries) ? entries : [];
+      return Array.isArray(entries)
+        ? entries.map(entry => ({ ...entry, person: displayPerson(entry.person) }))
+        : [];
     } catch (error) {
       return [];
     }
@@ -58,7 +65,7 @@
         <span class="live-history__time">${escapeHtml(entry.time)}</span>
         <span class="live-history__context">${escapeHtml(entry.context)}</span>
         <span class="live-history__person" title="${escapeHtml(entry.person)}">${escapeHtml(entry.person)}</span>
-        ${entry.abbreviation ? `<button type="button" class="live-history__copy" data-history-copy="${index}" data-history-code="${escapeHtml(entry.abbreviation)}" title="${escapeHtml(t('Copy abbreviation'))}">${escapeHtml(entry.abbreviation)} ⧉</button>` : '<span></span>'}
+        ${entry.abbreviation ? `<button type="button" class="live-history__copy" data-history-copy="${index}" data-history-code="${escapeHtml(entry.abbreviation)}" title="${escapeHtml(t('Copy abbreviation'))}">${escapeHtml(entry.abbreviation)} <span aria-hidden="true">⧉</span></button>` : '<span></span>'}
       </div>`).join('');
   }
 
@@ -128,5 +135,5 @@
   document.addEventListener('DOMContentLoaded', render);
   document.addEventListener('radimo:languagechange', render);
 
-  window.LiveHistory = { showAssignment, render, abbreviationOf };
+  window.LiveHistory = { showAssignment, render, abbreviationOf, displayPerson };
 })();

@@ -82,17 +82,23 @@ def seed_schedule(page, tab, count=35):
     }''', {'tab': tab, 'count': count})
 
 
-@pytest.mark.parametrize('modality', ['ct', 'mr', 'xray'])
-def test_live_watermark_matches_selected_modality(page, modality):
-    p = page('/?modality=' + modality)
+@pytest.mark.parametrize('scope,key', [
+    *[('modality', key) for key in ('ct', 'mr', 'xray')],
+    *[('skill', key) for key in ('aou', 'cvt', 'mdh', 'gyn', 'notfall', 'privat', 'kinder')],
+])
+def test_live_watermark_matches_selection(page, scope, key):
+    p = page(('/?modality=' if scope == 'modality' else '/by-skill?skill=') + key)
     selected = p.locator('.header-selector [aria-current="page"]')
-    assert selected.get_attribute('data-modality') == modality
+    assert selected.get_attribute('data-' + scope) == key
     expected = selected.inner_text().strip().upper()
-    for width, height in [(1366, 768), (1920, 1080)]:
+    for width, height in [(1366, 768), (1920, 1080), (3840, 1600)]:
         p.set_viewport_size({'width': width, 'height': height})
         image = p.locator('body').evaluate('el => getComputedStyle(el).backgroundImage')
         assert image.startswith('url("data:image/svg+xml')
         tile = ElementTree.fromstring(unquote(image.split(',', 1)[1].removesuffix('")')))
+        assert tile.get('width') == tile.get('height') == '100%'
+        assert p.evaluate("getComputedStyle(document.documentElement).backgroundColor") == 'rgba(0, 0, 0, 0)'
+        assert p.evaluate("getComputedStyle(document.body).backgroundSize") == '100% 100%'
         labels = tile.findall('.//{http://www.w3.org/2000/svg}text')
         assert labels and all(label.text == expected for label in labels)
 
@@ -502,6 +508,8 @@ def test_last_shift_delete_opens_replacement_inside_same_popup(page, tab, path):
     assert modal.locator('.edit-modal-add-shift[open]').count() == 0
     delete.first.click()
     assert modal.locator('.edit-empty-plan').is_visible()
+    empty_slot = modal.locator('.edit-modal-add-shift').bounding_box()
+    assert empty_slot['x'] + empty_slot['width'] < p.viewport_size['width'] / 2
     assert modal.locator('#modal-add-task').is_visible()
     assert p.evaluate('document.activeElement.id') == 'modal-add-task'
     modal.locator('#modal-add-submit').click(timeout=3000)
@@ -513,3 +521,123 @@ def test_last_shift_delete_opens_replacement_inside_same_popup(page, tab, path):
     assert len(saved) == 1
     assert saved[0]['worker'] == 'Synthetic 00 (T0)'
     assert [s['start_time'] for s in saved[0]['shifts']] == ['10:00']
+
+
+@pytest.mark.parametrize('path', ['/?modality=ct', '/by-skill?skill=gyn'])
+def test_live_history_columns_align_with_longer_worker_codes(page, path):
+    p = page(path)
+    p.evaluate('''() => {
+        const people = ['Dr. Olivia Brandt (OB22)', 'Gynarzt (GYNDOC)', 'Kinderarzt (KDOC)'];
+        localStorage.setItem('radimo.live.history', JSON.stringify(people.map(person => ({
+            time:'13:01', context:'Gyn · CT', person, abbreviation:LiveHistory.abbreviationOf(person)
+        }))));
+        LiveHistory.render();
+    }''')
+    for width in (1366, 1920, 3440):
+        p.set_viewport_size({'width': width, 'height': 900})
+        columns = p.locator('.live-history__row').evaluate_all('''rows => rows.map(row =>
+            Array.from(row.children, cell => {
+                const rect = cell.getBoundingClientRect();
+                return [rect.x, rect.width];
+            }))''')
+        assert len(columns) == 3
+        assert columns[0] == columns[1] == columns[2]
+        assert p.locator('.live-history__copy').evaluate_all(
+            'buttons => buttons.every(button => button.scrollWidth <= button.clientWidth)')
+
+
+@pytest.mark.parametrize('width,height', [(1366, 768), (1920, 1080), (3440, 1440)])
+def test_shift_editor_stays_in_place_while_adding_and_removing_a_shift(page, width, height):
+    p = page('/prep-today')
+    p.set_viewport_size({'width': width, 'height': height})
+    seed_schedule(p, 'today', 1)
+    p.evaluate('''() => {
+        window.confirm = () => true;
+        fetchTaskPreview = async () => ({
+            task:'Dienst', row_type:'shift', start_time:'16:00', end_time:'18:00',
+            modifier:1, training:true, counts_for_hours:true, skills_by_modality:{ct:{aou:1}}
+        });
+        openEditModal('today', 0);
+    }''')
+    popup = p.locator('#edit-modal .modal')
+    first = popup.locator('#edit-shift-0-task')
+    initial = popup.bounding_box()
+    task = first.bounding_box()
+    assert initial['width'] == pytest.approx(min(1480, width * .96), abs=1)
+    popup.locator('.edit-modal-add-shift summary').click()
+    assert popup.bounding_box() == initial
+    assert first.bounding_box() == task
+    assert popup.locator('#modal-add-task').bounding_box()['x'] > width / 2
+    popup.locator('#modal-add-submit').click(timeout=3000)
+    assert popup.locator('.edit-shift-card').count() == 2
+    assert popup.bounding_box() == initial
+    assert first.bounding_box() == task
+    cards = popup.locator('.edit-shift-card')
+    add = popup.locator('.edit-modal-add-shift')
+    left, right = [card.bounding_box() for card in cards.all()]
+    slot = add.bounding_box()
+    assert slot['x'] == left['x']
+    assert slot['width'] == left['width']
+    assert slot['y'] >= left['y'] + left['height']
+    add.locator('summary').click()
+    assert add.bounding_box()['width'] == pytest.approx(left['width'], abs=10)
+    popup.locator('#modal-add-start').fill('18:00')
+    popup.locator('#modal-add-end').fill('20:00')
+    popup.locator('#modal-add-submit').click()
+    assert cards.count() == 3
+    third = cards.last.bounding_box()
+    assert add.bounding_box()['y'] == third['y']
+    assert add.bounding_box()['x'] == pytest.approx(right['x'], abs=10)
+    assert add.bounding_box()['width'] == pytest.approx(third['width'], abs=1)
+    remove = popup.locator('button[onclick^="deleteShiftFromModal"]')
+    remove.last.click()
+    remove.last.click()
+    assert popup.bounding_box() == initial
+    assert first.bounding_box() == task
+
+
+@pytest.mark.parametrize('path,tab', [('/prep-today', 'today'), ('/prep-tomorrow', 'tomorrow')])
+def test_add_worker_picker_stays_under_input_and_scrolls_full_roster(page, path, tab):
+    p = page(path)
+    p.set_viewport_size({'width': 1366, 'height': 768})
+    p.evaluate('''() => {
+        const roster = document.getElementById('worker-list-datalist');
+        roster.replaceChildren(...Array.from({length:80}, (_, i) =>
+            new Option('', 'Example, Person ' + i + ' (P' + i + ')')));
+        window.lookups = [];
+        fetchTaskPreview = async (_, body) => {
+            lookups.push(body.worker);
+            return {start_time:'08:00', end_time:'16:00', modifier:1, training:true,
+                    counts_for_hours:true, skills_by_modality:{ct:{aou:1}}};
+        };
+    }''')
+    p.evaluate('tab => openAddWorkerModal(tab)', tab)
+    field = p.locator('#add-worker-name-input')
+    menu = p.locator('#worker-options')
+    options = menu.locator('[role=option]')
+    field.click()
+    assert options.count() == 80
+    box, below = field.bounding_box(), menu.bounding_box()
+    assert box['x'] == below['x'] and box['width'] == below['width']
+    assert 0 <= below['y'] - box['y'] - box['height'] <= 4
+    menu.hover()
+    p.mouse.wheel(0, 5000)
+    p.wait_for_function('document.getElementById("worker-options").scrollTop > 0')
+    assert p.locator('#modal-content').evaluate('el => el.scrollTop') == 0
+    options.last.click()
+    assert field.input_value() == 'Example, Person 79 (P79)'
+    assert menu.is_hidden()
+    field.click()
+    assert options.count() == 80
+    field.press('Escape')
+    assert menu.is_hidden() and field.is_visible()
+    field.fill('p36')
+    assert options.count() == 1
+    field.press('ArrowDown')
+    field.press('Enter')
+    assert field.input_value() == 'Example, Person 36 (P36)'
+    assert p.evaluate('lookups') == ['Example, Person 79 (P79)', 'Example, Person 36 (P36)']
+    field.fill('New Person (NEW)')
+    assert menu.is_hidden()
+    field.press('Tab')
+    assert p.evaluate('lookups.at(-1)') == 'New Person (NEW)'

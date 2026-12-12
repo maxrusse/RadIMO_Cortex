@@ -152,14 +152,16 @@ body:is(.theme-admin, .theme-live) .app-header {
 .ui-empty { color: var(--c-muted); }
 .ui-toast { border-radius: 7px; background: white; box-shadow: var(--shadow-2); }
 
-/* Keep the configured background behind the live modality watermark. */
+/* Let the browser paint the Live body background across the entire canvas
+   while keeping the controls centered at their usual maximum width. */
+html:has(> body.theme-live .button-grid) { background: transparent; }
 body.theme-live:has(.button-grid) {
   --cx-mode: var(--modality-nav, var(--skill-nav, var(--c-primary)));
   background-color: var(--modality-bg, var(--c-page));
+  background-size: 100% 100%;
 }
 body.theme-live[data-skill]:has(.button-grid) {
   background-color: color-mix(in srgb, var(--skill-bg, var(--c-page)) 53%, #f6f9fa);
-  background-image: none !important;
 }
 .app-header__subheader {
   background: white; padding: 9px var(--cx-pad); border: 0;
@@ -247,11 +249,22 @@ body .card:has(.button-grid) {
 .live-result--error { background: var(--c-danger-soft); border-left-color: var(--c-danger); }
 .live-history__title { text-transform: none; letter-spacing: 0; color: var(--c-ink); font-size: 14px; font-weight: 650; }
 .live-history__empty { font-size: 13px; font-style: normal; color: var(--c-muted); }
+#liveHistory {
+  display: grid;
+  grid-template-columns: 42px minmax(92px, .8fr) minmax(70px, 1.3fr) max-content;
+  column-gap: 8px;
+}
+.live-history__empty, .live-history__row { grid-column: 1 / -1; }
 .live-history__row {
-  grid-template-columns: 42px minmax(92px, .8fr) minmax(70px, 1.3fr) auto;
-  gap: 8px;
+  grid-template-columns: subgrid;
   padding: 5px 0;
   align-items: center;
+}
+.live-history__row .live-history__copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
 }
 .live-history__copy {
   min-height: 28px;
@@ -408,6 +421,25 @@ body .edit-table tbody .grid-cell:focus-within { outline: 2px solid #185c88; out
 #edit-modal .modal #modal-content { flex: 0 1 auto; padding: 3px; }
 #edit-modal .modal .modal-actions { margin-top: 10px; padding-top: 12px; }
 
+.worker-tasks { min-width: 0; border: 0; padding: 0; margin: 0; }
+.worker-tasks:disabled { opacity: .55; }
+#worker-preview-retry[hidden] { display: none; }
+.worker-picker { position: relative; width: min(100%, 400px); }
+#modal-content .worker-picker #add-worker-name-input { width: 100%; padding-right: 30px !important; }
+.worker-picker::after {
+  content: ""; pointer-events: none; position: absolute; top: 12px; right: 12px;
+  border: 5px solid transparent; border-top-color: var(--c-muted);
+}
+#worker-options {
+  position: absolute; inset: calc(100% + 3px) 0 auto; z-index: 4;
+  max-height: min(290px, 35vh); overflow-y: auto; overscroll-behavior: contain;
+  box-sizing: border-box; background: white; border: 1px solid var(--c-line-strong);
+  border-radius: 6px; box-shadow: var(--shadow-2);
+}
+#worker-options [role=option] { padding: 7px 10px; cursor: pointer; overflow-wrap: anywhere; }
+#worker-options [role=option]:hover { background: var(--cx-hover); }
+#worker-options [aria-selected=true] { background: var(--c-primary-soft); color: var(--c-primary-strong); }
+
 .edit-worker-summary {
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
   margin-bottom: 9px; padding: 9px 12px; background: #eff5f8; border-radius: 8px;
@@ -440,20 +472,45 @@ body .edit-table tbody .grid-cell:focus-within { outline: 2px solid #185c88; out
 .edit-modal-add-shift { padding: .75rem; background: #eef8f3; border: 1px solid #b1d6c6; border-radius: 8px; }
 
 @media (min-width: 1024px) {
-  #edit-modal:has(.edit-shift-card + .edit-shift-card) .modal { width: min(1480px, 96vw); }
-  #modal-content:has(.edit-shift-card + .edit-shift-card) {
+  #edit-modal:has(.edit-worker-summary) .modal {
+    width: min(1480px, 96vw);
+    min-height: min(600px, calc(100dvh - var(--prep-overlay-top, 80px) - 24px));
+  }
+  #edit-modal .modal #modal-content:has(.edit-worker-summary) { flex-grow: 1; }
+  #modal-content:has(.edit-worker-summary) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 12px;
     align-content: start;
   }
-  #modal-content:has(.edit-shift-card + .edit-shift-card) > :not(.edit-shift-card) { grid-column: 1/-1; }
-  #modal-content:has(.edit-shift-card + .edit-shift-card) .edit-shift-fields {
+  #modal-content:has(.edit-worker-summary) > :not(.edit-shift-card, .edit-modal-add-shift) {
+    grid-column: 1 / -1;
+  }
+
+  /* The add form occupies the next shift slot, including on an empty row. */
+  #modal-content .edit-modal-add-shift {
+    min-width: 0;
+    margin-bottom: 10px;
+    &:not([open]) {
+      padding: 0;
+      border-style: dashed;
+      background: #f5faf8;
+    }
+    &:not([open]) > summary {
+      display: grid;
+      place-items: center;
+      height: 100%;
+      min-height: 42px;
+      border-radius: inherit;
+    }
+    &:not([open]) > summary:hover { background: #e7f5ee; }
+  }
+  #modal-content:has(.edit-shift-card) .edit-shift-fields {
     display: grid; grid-template-columns: minmax(125px, 1fr) repeat(3, clamp(86px, 8vw, 100px));
   }
-  #modal-content:has(.edit-shift-card + .edit-shift-card) .edit-shift-fields > div { min-width: 0 !important; }
-  #modal-content:has(.edit-shift-card + .edit-shift-card) .hours-toggle { padding: 3px 0; font-size: 12px; }
-  #modal-content:has(.edit-shift-card + .edit-shift-card) .shift-timeline { flex-direction: row; flex-wrap: wrap; }
+  #modal-content:has(.edit-shift-card) .edit-shift-fields > div { min-width: 0 !important; }
+  #modal-content:has(.edit-shift-card) .hours-toggle { padding: 3px 0; font-size: 12px; }
+  #modal-content:has(.edit-shift-card) .shift-timeline { flex-direction: row; flex-wrap: wrap; }
 }
 #modal-content .hours-toggle-label { font-size: 12px; }
 
@@ -900,8 +957,8 @@ main, .ui-panel, .ui-toolbar, .ui-toolbar__group, .ui-chips, .settings-layout > 
 
 @media (min-width: 1024px) and (max-width: 1099px) {
   #modal-content .worker-skill-table td select { width: 40px; }
-  #modal-content:has(.edit-shift-card + .edit-shift-card) .hours-toggle { font-size: 11.5px; }
-  #edit-modal:has(.edit-shift-card + .edit-shift-card) .modal { padding: 14px; }
+  #modal-content:has(.edit-shift-card) .hours-toggle { font-size: 11.5px; }
+  #edit-modal:has(.edit-worker-summary) .modal { padding: 14px; }
   .edit-shift-card { padding: 9px; }
 }
 
@@ -971,7 +1028,8 @@ main, .ui-panel, .ui-toolbar, .ui-toolbar__group, .ui-chips, .settings-layout > 
   .button-grid :is(.skill-strict-btn, .modality-strict-btn) { flex-basis: 45px; font-size: 19px; gap: 4px; }
   .button-grid [aria-haspopup="dialog"]::after { border-width: 4px; }
   .live-history, .live-result { padding: 12px; }
-  .live-history__row { grid-template-columns: 36px minmax(55px, .8fr) minmax(54px, 1fr) auto; gap: 5px; font-size: 12px; }
+  #liveHistory { grid-template-columns: 36px minmax(55px, .8fr) minmax(54px, 1fr) max-content; column-gap: 5px; }
+  .live-history__row { font-size: 12px; }
   .live-history__copy { min-width: 56px; padding-inline: 5px; font-size: 12px; }
   .header-context__links, .app-header__subheader, .wl-refresh, .ui-toolbar__group, .tt-present, .prep-date-nav, .prep-legend, .ui-segmented, .ui-scope .ui-kv, .ui-kv__item, .ui-tabs, .section-jumps, .info-box {
     min-width: 0;

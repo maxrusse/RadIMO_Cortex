@@ -120,7 +120,7 @@ def test_actual_live_assignment_and_history_copy_on_plain_http(browser,path,butt
             route.fulfill(body=file.read_bytes(),content_type=mimetypes.guess_type(str(file))[0] or 'application/octet-stream')
         elif target.startswith('/api/'):
             requests.append(target)
-            route.fulfill(content_type='application/json',body=json.dumps({'selected_person':f'Synthetic ({abbreviation})'}))
+            route.fulfill(content_type='application/json',body=json.dumps({'selected_person':f'Synthetic ({abbreviation}) ({abbreviation})'}))
         else:
             route.fulfill(content_type='text/html',body=html)
     page.route('http://radimo-copy.test/**',serve)
@@ -130,6 +130,7 @@ def test_actual_live_assignment_and_history_copy_on_plain_http(browser,path,butt
     page.locator(button).click()
     page.wait_for_function("document.getElementById('liveCopyStatus')?.classList.contains('is-ok')")
     assert page.locator('.live-result__person').inner_text()==f'Synthetic ({abbreviation})'
+    assert page.locator('.live-history__person').inner_text()==f'Synthetic ({abbreviation})'
     page.evaluate("() => {const input=document.createElement('input');input.id='paste';document.body.appendChild(input);}")
     assert paste(page)==abbreviation
     # Replace the clipboard with other text, then re-copy history without a new API request.
@@ -168,3 +169,14 @@ def test_history_copies_rendered_code_after_another_tab_inserts_a_row(browser):
     page.evaluate('document.execCommand = window.originalCopy')
     page.locator('[data-copy-abbreviation="AAA"]').click(timeout=2500)
     assert paste(page) == 'AAA'
+
+
+def test_history_only_collapses_matching_id_suffixes(browser):
+    page = plain_page(browser)
+    page.evaluate('''localStorage.setItem('radimo.live.history', JSON.stringify([
+        {person:'Dr. Olivia Brandt (OB22) (OB22)', abbreviation:'OB22'},
+        {person:'Example (Team) (AA)', abbreviation:'AA'}]))''')
+    page.add_script_tag(path=str(ROOT / 'static/js/live_history.js'))
+    page.evaluate('LiveHistory.render()')
+    assert page.locator('.live-history__person').all_text_contents() == [
+        'Dr. Olivia Brandt (OB22)', 'Example (Team) (AA)']

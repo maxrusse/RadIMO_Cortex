@@ -836,10 +836,14 @@ function renderAddWorkerModalContent(containerId = addWorkerModalState.container
   // Worker name input
   html += `<div style="margin-bottom: 1rem; padding: 0.75rem; background: #f8f9fa; border-radius: 8px;">
     <div class="form-group" style="margin-bottom: 0;">
-      <label style="font-weight: 600; display: block; margin-bottom: 0.3rem;">Worker Name</label>
-      <input type="text" id="add-worker-name-input" data-initial-focus value="${escapeHtml(currentWorkerName)}" placeholder="e.g. Müller, Anna (AM)"
-             list="worker-list-datalist" autocomplete="off" onchange="onAddWorkerNameChange()"
-             style="width: 100%; max-width: 300px; padding: 0.5rem; font-size: 1rem; border: 1px solid #ccc; border-radius: 4px;">
+      <label for="add-worker-name-input" style="font-weight: 600; display: block; margin-bottom: 0.3rem;">Worker Name</label>
+      <div class="worker-picker">
+        <input type="text" id="add-worker-name-input" data-initial-focus placeholder="Search by name or ID"
+               role="combobox" aria-controls="worker-options" aria-expanded="false" aria-autocomplete="list"
+               autocomplete="off">
+        <div id="worker-options" role="listbox" aria-label="Worker Name" hidden></div>
+      </div>
+      <button type="button" class="btn btn-small" id="worker-preview-retry" hidden>Retry</button>
       <div style="margin-top: 0.4rem; font-size: 0.75rem; color: #666;">
         Bitte Medweb-Schreibweise bzw. Medweb-ID verwenden, sonst kann ein separater Worker-Eintrag entstehen.
       </div>
@@ -847,9 +851,9 @@ function renderAddWorkerModalContent(containerId = addWorkerModalState.container
   </div>`;
 
   // Tasks section
-  html += `<div style="margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
+  html += `<fieldset class="worker-tasks"><div style="margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
     <label style="font-weight: 600; font-size: 1rem;">Tasks/Shifts</label>
-    <button type="button" class="btn btn-success btn-small" onclick="addTaskToAddWorkerModal(); renderAddWorkerModalContent();">+ Add Task</button>
+    <button type="button" class="btn btn-success btn-small" onclick="addTaskToAddWorkerModal()">+ Add Task</button>
   </div>`;
 
   // Render each task
@@ -950,7 +954,10 @@ function renderAddWorkerModalContent(containerId = addWorkerModalState.container
     </div>`;
   });
 
-  container.innerHTML = html;
+  container.innerHTML = html + '</fieldset>';
+  const input = container.querySelector('#add-worker-name-input');
+  input.value = currentWorkerName;
+  setupWorkerPicker(input, container.querySelector('#worker-options'));
 }
 
 // Build skill color map from SKILL_SETTINGS

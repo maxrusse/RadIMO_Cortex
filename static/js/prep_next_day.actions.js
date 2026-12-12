@@ -1355,7 +1355,9 @@ async function refreshAddWorkerTaskPreview(idx) {
   const workerValue = fullName || workerId;
   if (!workerValue) return;
 
-  const taskConfig = getTaskConfigByName(task.task);
+  const taskName = task.task;
+  const revision = workerInput.dataset.revision;
+  const taskConfig = getTaskConfigByName(taskName);
   if (!taskConfig) return;
   const preview = taskConfig.type === 'gap'
     ? buildGapPreviewFromTaskConfig(task.task, taskConfig, getTargetWeekdayName(addWorkerModalState.tab))
@@ -1365,7 +1367,11 @@ async function refreshAddWorkerTaskPreview(idx) {
         training: true,
         mode: 'new',
       });
-  applyPreviewToAddWorkerTask(task, preview);
+  if (workerInput.isConnected && workerInput.value.trim() === inputValue &&
+      workerInput.dataset.revision === revision && addWorkerModalState.tasks[idx] === task &&
+      task.task === taskName) {
+    applyPreviewToAddWorkerTask(task, preview);
+  }
 }
 
 function setModalAddPreviewState(taskSelect, state) {
@@ -2104,6 +2110,7 @@ function setModalMode(mode) {
   modalMode = mode;
   const saveButton = document.getElementById('modal-save-button');
   if (!saveButton) return;
+  saveButton.disabled = false;
   if (mode === 'add-worker') {
     saveButton.className = 'btn btn-success';
   } else if (mode === 'edit-plan') {
@@ -2165,13 +2172,98 @@ function saveModalAction() {
 // ADD WORKER MODAL FUNCTIONS
 // =============================================
 
+function setupWorkerPicker(input, list) {
+  const names = Array.from(document.getElementById('worker-list-datalist')?.options || [],
+    option => option.value).sort((a, b) => a.localeCompare(b, 'de', { numeric: true }));
+  let active = -1;
+
+  function close() {
+    list.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+    active = -1;
+  }
+
+  function show(query = '') {
+    const term = query.trim().toLowerCase();
+    const matches = names.filter(name => name.toLowerCase().includes(term));
+    close();
+    if (!matches.length) return;
+    list.replaceChildren(...matches.map((name, index) => {
+      const row = document.createElement('div');
+      row.id = `worker-option-${index}`;
+      row.setAttribute('role', 'option');
+      row.textContent = name;
+      return row;
+    }));
+    list.hidden = false;
+    list.scrollTop = 0;
+    input.setAttribute('aria-expanded', 'true');
+  }
+
+  let committed = input.value;
+  function commit() {
+    if (input.value === committed) {
+      if (input.dataset.previewState === 'failed') {
+        onAddWorkerNameChange(input.dataset.failedTask ? Number(input.dataset.failedTask) : null);
+      }
+      return;
+    }
+    committed = input.value;
+    onAddWorkerNameChange();
+  }
+
+  function choose(row) {
+    input.value = row.textContent;
+    close();
+    commit();
+  }
+
+  input.addEventListener('click', () => {
+    if (!list.hidden) return;
+    input.select();
+    show();
+  });
+  input.addEventListener('input', () => show(input.value));
+  input.addEventListener('blur', close);
+  input.addEventListener('change', commit);
+  document.getElementById('worker-preview-retry').addEventListener('click', commit);
+  list.addEventListener('mousedown', event => event.preventDefault());
+  list.addEventListener('click', event => {
+    const row = event.target.closest('[role="option"]');
+    if (row) choose(row);
+  });
+  input.addEventListener('keydown', event => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (list.hidden) show();
+      if (list.hidden) return;
+      list.children[active]?.removeAttribute('aria-selected');
+      const last = list.children.length - 1;
+      active = event.key === 'ArrowDown' ? Math.min(last, active + 1)
+        : active < 0 ? last : Math.max(0, active - 1);
+      const row = list.children[active];
+      row.setAttribute('aria-selected', 'true');
+      input.setAttribute('aria-activedescendant', row.id);
+      row.scrollIntoView({ block: 'nearest' });
+    } else if (!list.hidden && event.key === 'Escape') {
+      event.preventDefault();
+      close();
+    } else if (!list.hidden && event.key === 'Enter') {
+      event.preventDefault();
+      if (active >= 0 || list.children.length === 1) choose(list.children[Math.max(0, active)]);
+      else close();
+    }
+  });
+}
+
 function openAddWorkerModal(tab) {
   addWorkerModalState.tab = tab;
   addWorkerModalState.tasks = [];
   addWorkerModalState.containerId = 'modal-content';
-  // Start with one empty task
+  // Opening a new dialog must not reuse a previous selection.
+  document.getElementById('modal-content').replaceChildren();
   addTaskToAddWorkerModal();
-  renderAddWorkerModalContent();
   setModalMode('add-worker');
   document.getElementById('modal-title').textContent = tab === 'today' ? 'Add Worker (Today)' : 'Add Worker (Tomorrow)';
   updatePrepOverlayTop();
@@ -2200,6 +2292,10 @@ function addTaskToAddWorkerModal() {
     task: defaultTask.name || '',
     ...initialTaskState
   });
+  renderAddWorkerModalContent();
+  if (document.getElementById('add-worker-name-input').value.trim()) {
+    onAddWorkerNameChange(addWorkerModalState.tasks.length - 1);
+  }
 }
 
 function removeTaskFromAddWorkerModal(idx) {
@@ -2226,10 +2322,9 @@ async function updateAddWorkerTask(idx, field, value) {
 
     const targetDay = getTargetWeekdayName(addWorkerModalState.tab || currentTab);
     Object.assign(task, buildAddWorkerTaskState(taskConfig, targetDay));
-    try {
-      await refreshAddWorkerTaskPreview(idx);
-    } catch (error) {
-      showMessage('error', error.message);
+    if (document.getElementById('add-worker-name-input')?.value.trim()) {
+      await onAddWorkerNameChange(idx);
+      return;
     }
   } else if (field === 'training') {
     task.training = Boolean(value);
@@ -2309,28 +2404,44 @@ function buildAddWorkerTaskState(taskConfig, targetDay) {
   };
 }
 
-async function onAddWorkerNameChange() {
-  const workerInput = document.getElementById('add-worker-name-input');
-  const inputValue = workerInput ? workerInput.value.trim() : '';
-  if (!inputValue) return;
+async function onAddWorkerNameChange(taskIndex = null) {
+  const input = document.getElementById('add-worker-name-input');
+  const value = input.value.trim();
+  const revision = String(Number(input.dataset.revision || 0) + 1);
+  input.dataset.revision = revision;
+  const current = () => input.isConnected && input.dataset.revision === revision &&
+    input.value.trim() === value && modalMode === 'add-worker';
 
-  // Parse display label / raw full name / ID and only refresh once the value resolves.
-  const { fullName, id: workerId, matchedExisting } = parseWorkerInput(inputValue);
-
-  if (!(fullName || matchedExisting || (workerId && WORKER_SKILLS[workerId]))) return;
+  // Do not save the previous worker's skills while new defaults are loading.
+  const save = document.getElementById('modal-save-button');
+  const tasks = document.querySelector('#modal-content .worker-tasks');
+  const retry = document.getElementById('worker-preview-retry');
+  retry.hidden = true;
+  save.disabled = true;
+  tasks.disabled = true;
+  input.dataset.previewState = 'loading';
+  if (!value) return;
 
   try {
-    for (let idx = 0; idx < addWorkerModalState.tasks.length; idx += 1) {
-      await refreshAddWorkerTaskPreview(idx);
-    }
+    const indices = taskIndex === null ? addWorkerModalState.tasks.map((_, i) => i) : [taskIndex];
+    await Promise.all(indices.map(refreshAddWorkerTaskPreview));
+    if (!current()) return;
+    const focused = document.activeElement === input;
     renderAddWorkerModalContent();
+    save.disabled = false;
+    if (focused) document.getElementById('add-worker-name-input')?.focus({ preventScroll: true });
   } catch (error) {
+    if (!current()) return;
+    input.dataset.previewState = 'failed';
+    input.dataset.failedTask = taskIndex ?? '';
+    retry.hidden = false;
     showMessage('error', error.message);
   }
 }
 
 async function saveAddWorkerModal() {
   const workerInput = document.getElementById('add-worker-name-input');
+  if (workerInput?.dataset.previewState) return;
   const inputValue = workerInput ? workerInput.value.trim() : '';
 
   if (!inputValue) {

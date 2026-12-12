@@ -378,6 +378,8 @@
     ['Edit Worker', 'Mitarbeiter bearbeiten'],
     ['Add Worker', 'Mitarbeiter hinzufügen'],
     ['Worker Name', 'Mitarbeitername'],
+    ['Search by name or ID', 'Name oder Kürzel suchen'],
+    ['Retry', 'Erneut laden'],
     ['Tasks/Shifts', 'Aufgaben/Dienste'],
     ['+ Add Task', '+ Aufgabe hinzufügen'],
     ['Training', 'Training'],

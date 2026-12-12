@@ -357,3 +357,51 @@ def test_add_worker_training_keeps_custom_settings(popup):
     task = page.evaluate('addWorkerModalState.tasks[0]')
     assert task['skillsByModality']['ct'] == {'aou': 'w', 'cvt': 0, 'mdh': 'w'}
     assert (task['start_time'], task['modifier'], task['counts_for_hours']) == ('09:30', 1.5, False)
+
+
+def test_worker_picker_waits_for_current_worker_and_handles_failed_preview(popup):
+    page = popup
+    page.evaluate("openAddWorkerModal('today')")
+    field = page.locator('#add-worker-name-input')
+    submit = page.locator('#modal-save-button')
+    field.fill('First (A)')
+    field.press('Tab')
+    field.fill('B')
+    field.press('Tab')
+    assert submit.is_disabled()
+    assert page.locator('#add-worker-training-0').is_disabled()
+    page.evaluate('saveAddWorkerModal()')
+    page.evaluate('deliver(1, 0, false)')
+    retry = page.locator('#worker-preview-retry')
+    assert retry.is_visible()
+    page.evaluate('saveAddWorkerModal()')
+    assert page.evaluate('sent.length') == 0
+    retry.click()
+    page.evaluate('deliver(2, 1)')
+    page.wait_for_function('!document.getElementById("modal-save-button").disabled')
+    page.evaluate('deliver(0, -1)')
+    assert field.input_value() == 'B'
+    page.evaluate('saveAddWorkerModal()')
+    assert page.evaluate('sent[0].shifts[0].modalities.ct.skills.aou') == 1
+
+
+def test_worker_picker_retries_only_the_added_task(popup):
+    page = popup
+    page.evaluate("openAddWorkerModal('tomorrow')")
+    field = page.locator('#add-worker-name-input')
+    field.fill('First (A)')
+    field.press('Tab')
+    page.evaluate('deliver(0, 1)')
+    page.wait_for_function('!document.getElementById("modal-save-button").disabled')
+    page.evaluate("updateAddWorkerTask(0, 'start_time', '09:30')")
+    page.locator('button[onclick^="addTaskToAddWorkerModal"]').click()
+    assert page.locator('#modal-save-button').is_disabled()
+    page.evaluate('deliver(1, 0, false)')
+    page.locator('#worker-preview-retry').click(timeout=2500)
+    page.evaluate('deliver(2, "w")')
+    page.wait_for_function('!document.getElementById("modal-save-button").disabled', timeout=2500)
+    assert page.evaluate('pending.length') == 3
+    assert page.evaluate('addWorkerModalState.tasks[0].start_time') == '09:30'
+    assert page.evaluate('addWorkerModalState.tasks[1].skillsByModality.ct.aou') == 'w'
+    page.evaluate("closeModal(true); openAddWorkerModal('tomorrow')")
+    assert field.input_value() == ''

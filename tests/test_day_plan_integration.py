@@ -1781,3 +1781,32 @@ class TestDayPlanIntegration(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_demo_csv_uses_one_id_and_covers_live_groups_at_noon(tmp_path, monkeypatch):
+    from scripts import apply_demo_data as demo
+
+    csv_path = tmp_path / 'demo.csv'
+    monkeypatch.setattr(demo, 'UPLOADS_DIR', tmp_path)
+    monkeypatch.setattr(demo, 'MASTER_CSV_PATH', csv_path)
+    days = [datetime(2026, 12, 12, 12), datetime(2026, 12, 14, 12)]
+    demo._write_demo_master_csv(*(day.date() for day in days))
+    catalog = demo._build_worker_catalog()
+    with csv_path.open(encoding='utf-8') as stream:
+        for row in csv.DictReader(stream):
+            assert build_ppl_from_row(row) == catalog[row['Personalnummer']]['name']
+
+    roster_path = tmp_path / 'roster.json'
+    monkeypatch.setattr(demo, 'DATA_DIR', tmp_path)
+    monkeypatch.setattr(demo, 'WORKER_ROSTER_PATH', roster_path)
+    demo._write_demo_roster()
+    monkeypatch.setattr(worker_management, 'WORKER_SKILL_ROSTER_PATH', str(roster_path))
+    monkeypatch.setattr(worker_management, 'worker_skill_json_roster', {})
+    for day in days:
+        frames = build_working_hours_from_medweb(str(csv_path), day, APP_CONFIG)
+        for mod in demo.MODALITIES:
+            frame = frames[mod]
+            active = frame[(frame.start_time <= day.time()) & (frame.end_time > day.time())]
+            skills = ['notfall', 'cvt', 'mdh', 'kinder'] if mod == 'xray' else ['notfall', 'privat', 'gyn', 'aou', 'cvt', 'mdh']
+            for skill in skills:
+                assert '1' in set(active[skill].astype(str)), (day, mod, skill)
