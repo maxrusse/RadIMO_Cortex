@@ -818,7 +818,17 @@ function getPendingChangeUnits(change) {
 
 function getPendingChangeCount(tab) {
   const changes = Object.values(pendingChanges[tab] || {});
-  return changes.reduce((total, change) => total + getPendingChangeUnits(change), 0);
+  // The shift modifier has one input but is saved on each modality row.
+  const modifiers = new Set();
+  return changes.reduce((total, change) => {
+    let units = getPendingChangeUnits(change);
+    if (change.updates?.Modifier !== undefined) {
+      const key = JSON.stringify([change.verify_ppl, change.shiftIdx]);
+      if (modifiers.has(key)) units--;
+      modifiers.add(key);
+    }
+    return total + units;
+  }, 0);
 }
 
 function normalizeEditPlanSkillMap(skillMap = {}) {

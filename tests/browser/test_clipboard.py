@@ -140,3 +140,31 @@ def test_actual_live_assignment_and_history_copy_on_plain_http(browser,path,butt
     page.wait_for_function("document.querySelector('[data-history-copy=\"0\"]').classList.contains('is-copied')")
     assert paste(page)==abbreviation
     assert len(requests)==before
+
+
+def test_history_copies_rendered_code_after_another_tab_inserts_a_row(browser):
+    page = plain_page(browser.new_context())
+    page.add_script_tag(path=str(ROOT / 'static/js/live_history.js'))
+    page.evaluate("LiveHistory.showAssignment({person:'First (AAA)'})")
+    page.evaluate("LiveHistory.showAssignment({person:'Second (BBB)'})")
+    other = page.context.new_page()
+    other.route('http://radimo-copy.test/**', lambda route: route.fulfill(body='<body></body>', content_type='text/html'))
+    other.goto('http://radimo-copy.test/')
+    other.evaluate('''() => {
+        const key = 'radimo.live.history';
+        localStorage.setItem(key, JSON.stringify([{abbreviation:'CCC'}, ...JSON.parse(localStorage.getItem(key))]));
+    }''')
+    other.close()
+    page.locator('[data-history-copy="1"]').click()
+    assert paste(page) == 'AAA'
+    assert 'AAA' in page.locator('#liveCopyStatus').inner_text()
+
+    page.evaluate('''() => {
+        document.getElementById('liveCopyStatus').remove();
+        window.originalCopy = document.execCommand.bind(document);
+        document.execCommand = () => false;
+    }''')
+    page.locator('[data-history-copy="1"]').click()
+    page.evaluate('document.execCommand = window.originalCopy')
+    page.locator('[data-copy-abbreviation="AAA"]').click(timeout=2500)
+    assert paste(page) == 'AAA'

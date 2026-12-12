@@ -591,7 +591,7 @@ class TestHealthEndpoints(unittest.TestCase):
 
         self.assertIn("function ensurePendingInlineChange(", script)
         self.assertIn("function buildInlineChangeKey(tab, modKey, rowIndex, groupIdx, shiftIdx)", script)
-        self.assertIn("const workerKey = `${groupIdx}:${group?.worker || 'unknown-worker'}`;", script)
+        self.assertIn("const workerKey = group?.worker || String(groupIdx);", script)
         self.assertIn("const rowKey = rowIndex === -1 ? 'new' : `row-${rowIndex}`;", script)
         self.assertIn("function getQuickEditChangedModalities(changes)", script)
         self.assertIn("function filterWorkerPlanShiftModalities(shift, targetModalities)", script)
@@ -1521,6 +1521,9 @@ class TestHealthEndpoints(unittest.TestCase):
         self.assertIn(b'dataByModality:', response.data)
         self.assertIn(b'taskRoles:', response.data)
         self.assertIn(b'workerSkills:', response.data)
+        snapshot = self.client.get('/timetable?modality=all&format=json')
+        self.assertTrue(snapshot.cache_control.no_store)
+        self.assertEqual(set(snapshot.get_json()), {'dataByModality', 'workerSkills', 'taskRoles', 'targetWeekday'})
 
     @patch("routes.has_admin_access", return_value=True)
     @patch("routes.persist_schedule_snapshot")

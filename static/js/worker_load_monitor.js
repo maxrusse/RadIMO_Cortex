@@ -103,6 +103,9 @@ function getValidWorkerThresholdHours() {
 
 function getFilteredWorkers() {
   return workersData.filter(function(worker) {
+    if (filters.modality && filters.skill) {
+      return getCellCount(worker, filters.modality, filters.skill) > 0;
+    }
     if (filters.modality && Number(worker.modalities?.[filters.modality]?.assignment_total || 0) <= 0) {
       return false;
     }
@@ -460,16 +463,16 @@ function assignmentWeightCell(worker, modality, skill) {
 }
 
 function getDerivedWorkerCount(worker) {
-  return MODALITIES.reduce(function(total, modality) {
-    return total + SKILLS.reduce(function(skillTotal, skill) {
+  return getVisibleModalities().reduce(function(total, modality) {
+    return total + getVisibleSkills().reduce(function(skillTotal, skill) {
       return skillTotal + getCellCount(worker, modality, skill);
     }, 0);
   }, 0);
 }
 
 function getDerivedWorkerWeight(worker) {
-  return MODALITIES.reduce(function(total, modality) {
-    return total + SKILLS.reduce(function(skillTotal, skill) {
+  return getVisibleModalities().reduce(function(total, modality) {
+    return total + getVisibleSkills().reduce(function(skillTotal, skill) {
       return skillTotal + getCellDerivedWeight(worker, modality, skill);
     }, 0);
   }, 0);

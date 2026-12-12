@@ -58,13 +58,30 @@
         <span class="live-history__time">${escapeHtml(entry.time)}</span>
         <span class="live-history__context">${escapeHtml(entry.context)}</span>
         <span class="live-history__person" title="${escapeHtml(entry.person)}">${escapeHtml(entry.person)}</span>
-        ${entry.abbreviation ? `<button type="button" class="live-history__copy" data-history-copy="${index}" title="${escapeHtml(t('Copy abbreviation'))}">${escapeHtml(entry.abbreviation)} ⧉</button>` : '<span></span>'}
+        ${entry.abbreviation ? `<button type="button" class="live-history__copy" data-history-copy="${index}" data-history-code="${escapeHtml(entry.abbreviation)}" title="${escapeHtml(t('Copy abbreviation'))}">${escapeHtml(entry.abbreviation)} ⧉</button>` : '<span></span>'}
       </div>`).join('');
   }
 
+  let copySequence = 0;
+
+  async function copyWithStatus(abbreviation) {
+    const sequence = ++copySequence;
+    const ok = await copy(abbreviation);
+    if (sequence === copySequence) setCopyStatus(ok, abbreviation);
+    return ok;
+  }
+
   function setCopyStatus(ok, abbreviation) {
-    const status = document.getElementById('liveCopyStatus');
-    if (!status) return;
+    let status = document.getElementById('liveCopyStatus');
+    const historyStatus = document.getElementById('historyCopyStatus');
+    if (status) {
+      historyStatus?.remove();
+    } else {
+      status = historyStatus || document.createElement('span');
+      status.id = 'historyCopyStatus';
+      status.setAttribute('role', 'status');
+      document.getElementById('liveHistory')?.before(status);
+    }
     status.className = `live-result__copy ${ok ? 'is-ok' : 'is-error'}`;
     if (ok) {
       status.textContent = `✓ ${abbreviation} ${t('copied')}`;
@@ -93,19 +110,17 @@
     entries.unshift({ time, context: result.context || '', person, abbreviation });
     save(entries);
     render();
-    if (abbreviation) setCopyStatus(await copy(abbreviation), abbreviation);
+    if (abbreviation) await copyWithStatus(abbreviation);
     return abbreviation;
   }
 
   document.addEventListener('click', async event => {
     const button = event.target.closest('[data-history-copy], [data-copy-abbreviation]');
     if (!button) return;
-    const retry = button.hasAttribute('data-copy-abbreviation');
-    const abbreviation = retry ? button.dataset.copyAbbreviation
-      : load()[Number(button.dataset.historyCopy)]?.abbreviation;
+    // Another tab may have inserted an assignment since this row was rendered.
+    const abbreviation = button.dataset.historyCode || button.dataset.copyAbbreviation;
     if (!abbreviation) return;
-    const ok = await copy(abbreviation);
-    if (retry) setCopyStatus(ok, abbreviation);
+    const ok = await copyWithStatus(abbreviation);
     button.classList.toggle('is-copied', ok);
     setTimeout(() => button.classList.remove('is-copied'), 1200);
   });

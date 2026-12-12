@@ -320,8 +320,18 @@ function renderTable(tab) {
     return;
   }
 
+  const drafts = isEditMode
+    ? groupQuickEditChangesByWorker(tab, Object.entries(pendingChanges[tab]))
+    : new Map();
   groups.forEach((group, gIdx) => {
-    const shifts = getTableShifts(group).filter(shift => !shift.deleted);
+    const draft = drafts.get(group.worker);
+    if (draft) {
+      const tableShiftsArray = cloneQuickEditWorkerShifts(group);
+      draft.changes.forEach(({ change }) => applyQuickEditChangeToPlan(tab, tableShiftsArray, change));
+      group = { ...group, tableShiftsArray };
+    }
+    const allShifts = getTableShifts(group);
+    const shifts = allShifts.filter(shift => !shift.deleted);
     if (shifts.length === 0) return;
 
     if (filterActive && !groupHasActiveSkills(group, filter)) {
@@ -346,12 +356,13 @@ function renderTable(tab) {
       ? ` title="${escapeHtml(warningMessages.join(' | '))}"`
       : '';
 
-    shiftsToRender.forEach((shift, shiftIdx) => {
+    shiftsToRender.forEach((shift, visibleIdx) => {
+      const shiftIdx = allShifts.indexOf(shift);
       const tr = document.createElement('tr');
       const modKeysToShow = MODALITIES.map(m => m.toLowerCase());
       const quickBreakDisabled = tab === 'today' && editMode[tab];
 
-      if (shiftIdx === 0) {
+      if (visibleIdx === 0) {
         tr.classList.add('worker-group-first');
         let workerHtml = `<span class="worker-name ${isDuplicate ? 'duplicate' : ''}"${warningTitle}>${escapedWorker}</span>${duplicateBadge}`;
         // Add quick break button at worker level (today tab only)
@@ -483,7 +494,7 @@ function renderTable(tab) {
         tr.innerHTML += `<td class="${modCellClass}"><span class="modifier-badge ${modClass}">${modVal.toFixed(2)}x</span></td>`;
       }
 
-      if (shiftIdx === 0) {
+      if (visibleIdx === 0) {
         // Hide Edit/Del buttons in quick edit mode to avoid confusion
         if (isEditMode) {
           tr.innerHTML += `<td rowspan="${totalRows}" class="action-cell" style="vertical-align: middle;">

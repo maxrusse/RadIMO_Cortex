@@ -378,3 +378,84 @@ def test_header_resynchronizes_after_modal_resize_and_cancel(page,tab,path):
     first=table.locator('thead th').first.bounding_box()
     cloned=floating.locator('thead th').first.bounding_box()
     assert abs(first['x']-cloned['x'])<2
+
+
+@pytest.mark.parametrize('tab,path', [('today', '/prep-today'), ('tomorrow', '/prep-tomorrow')])
+def test_quick_edit_draft_matches_save_after_filter_and_sort(page, tab, path):
+    p = page(path)
+    seed_schedule(p, tab, 2)
+    p.evaluate('tab => toggleEditMode(tab)', tab)
+    cell = p.locator(f'input[data-tab="{tab}"][data-mod="ct"][data-row="0"][data-skill="aou"]')
+    cell.press('Tab')
+    assert p.evaluate('tab => getPendingChangeCount(tab)', tab) == 0
+    cell.fill('1')
+    cell.press('Enter')
+    p.evaluate('''tab => {
+        entriesData[tab].reverse();
+        tableFilters[tab] = {modality:'ct', hideZero:true};
+        renderTable(tab);
+    }''', tab)
+    assert cell.input_value(timeout=2500) == '1'
+    modifier = p.locator(f'.grid-mod-input[data-tab="{tab}"][data-gidx="1"]')
+    for raw, expected in [('1,5', '1.5'), ('1,25', '1.25'), ('1', '1')]:
+        modifier.fill(raw)
+        modifier.press('Tab')
+        assert modifier.input_value() == expected
+        assert p.evaluate('tab => getPendingChangeCount(tab)', tab) == (1 if raw == '1' else 2)
+    cell.fill('0')
+    cell.press('Enter')
+    assert p.evaluate('tab => getPendingChangeCount(tab)', tab) == 0
+    cell.fill('1')
+    cell.press('Enter')
+    saved = p.evaluate('''async tab => {
+        const requests = [];
+        postJsonWithSnapshot = async (_, url, body) => {requests.push(body); return {};};
+        loadData = async () => {};
+        await saveInlineChanges(tab);
+        return requests;
+    }''', tab)
+    assert len(saved) == 1
+    assert saved[0]['verify_ppl'] == 'Synthetic 00 (T0)'
+    assert saved[0]['updates'] == {'aou': 1}
+
+
+def test_workload_sorts_visible_totals_and_filters_exact_cell(page):
+    p = page('/worker-load')
+    result = p.evaluate('''() => {
+        SKILL_MODALITY_WEIGHTS.ct = {aou: 2};
+        SKILL_MODALITY_WEIGHTS.mr = {aou: 2};
+        workersData = [[5,10],[6,0],[0,9]].map(([ct,mr]) => ({
+            modalities:{ct:{assignment_total:ct+1,skill_counts:{aou:ct,gyn:1}},
+                        mr:{assignment_total:mr,skill_counts:{aou:mr}}},
+            skills:{aou:ct+mr}
+        }));
+        filters.modality = 'ct';
+        filters.skill = 'aou';
+        return ['advancedCount','advancedWeight'].map(mode =>
+            sortWorkers(getFilteredWorkers(), mode).map(w => getCellCount(w,'ct','aou')));
+    }''')
+    assert result == [[6, 5], [6, 5]]
+
+
+def test_new_modality_inherits_modifier_and_successful_edits_survive_partial_save(page):
+    p = page('/prep-today')
+    seed_schedule(p, 'today', 2)
+    result = p.evaluate('''async () => {
+        delete entriesData.today[0].tableShiftsArray[0].modalities.ct;
+        await toggleEditMode('today');
+        onInlineSkillChange('today', 'ct', -1, 'aou', 1, 0, 0);
+        onInlineShiftModifierChange('today', 0, 0, 1.5);
+        onInlineSkillChange('today', 'mr', 0, 'gyn', 1, 0, 0);
+        onInlineSkillChange('today', 'mr', 1, 'gyn', 1, 1, 0);
+        let plan;
+        postJsonWithSnapshot = async (_, url, body) => {
+            if (body.row_index === 1) throw Error('failed');
+            if (body.shifts) plan = body;
+            return {};
+        };
+        await saveInlineChanges('today');
+        renderTable('today');
+        return [plan.modalities, plan.shifts[0].modifier, getPendingChangeCount('today')];
+    }''')
+    assert result == [['ct'], 1.5, 1]
+    assert p.locator('input[data-tab="today"][data-mod="mr"][data-row="0"][data-skill="gyn"]').input_value() == '1'

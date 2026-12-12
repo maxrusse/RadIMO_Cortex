@@ -170,7 +170,7 @@ function buildInlineRowChange(tab, modKey, rowIndex, groupIdx, shiftIdx) {
 
 function buildInlineChangeKey(tab, modKey, rowIndex, groupIdx, shiftIdx) {
   const group = Number.isInteger(groupIdx) ? entriesData[tab]?.[groupIdx] : null;
-  const workerKey = `${groupIdx}:${group?.worker || 'unknown-worker'}`;
+  const workerKey = group?.worker || String(groupIdx);
   const rowKey = rowIndex === -1 ? 'new' : `row-${rowIndex}`;
   return `${workerKey}-shift-${shiftIdx}-${modKey}-${rowKey}`;
 }
@@ -187,27 +187,26 @@ function ensurePendingInlineChange(tab, modKey, rowIndex, groupIdx, shiftIdx) {
   return pendingChanges[tab][key];
 }
 
-function onInlineSkillChange(tab, modKey, rowIndex, skill, value, groupIdx, shiftIdx, el = null) {
-  const normalizedVal = normalizeSkillValueJS(value);
+function trackInlineField(tab, modKey, rowIndex, groupIdx, shiftIdx, field, value, original) {
   const change = ensurePendingInlineChange(tab, modKey, rowIndex, groupIdx, shiftIdx);
+  if (value === original) delete change.updates[field];
+  else change.updates[field] = value;
 
-  change.updates[skill] = normalizedVal;
-  if (isWeightedSkill(normalizedVal) && el?.nextElementSibling) {
-    const currentWeight = el?.nextElementSibling ? parseFloat(el.nextElementSibling.value || '1.0') : 1.0;
-    change.updates['Modifier'] = currentWeight;
-  } else if (!isWeightedSkill(normalizedVal)) {
-    delete change.updates['Modifier'];
-  }
-
-  if (el && el.nextElementSibling) {
-    el.nextElementSibling.style.display = isWeightedSkill(normalizedVal) ? '' : 'none';
-  }
-
-  if (isNoopNewQuickEditChange(change)) {
+  if (!Object.keys(change.updates).length || isNoopNewQuickEditChange(change)) {
     delete pendingChanges[tab][buildInlineChangeKey(tab, modKey, rowIndex, groupIdx, shiftIdx)];
   }
+}
 
+function onInlineSkillChange(tab, modKey, rowIndex, skill, value, groupIdx, shiftIdx) {
+  const shift = getTableShifts(entriesData[tab][groupIdx])[shiftIdx];
+  const original = shift?.modalities?.[modKey]?.skills?.[skill] ?? -1;
+  trackInlineField(tab, modKey, rowIndex, groupIdx, shiftIdx, skill,
+    normalizeSkillValueJS(value), normalizeSkillValueJS(original));
   updateSaveButtonCount(tab);
+}
+
+function parseInlineModifier(value) {
+  return Number(String(value).trim().replace(',', '.'));
 }
 
 // Track inline modifier change per modality
@@ -245,7 +244,7 @@ function validateAndSaveSkill(el) {
 
   // Trigger change tracking
   const { tab, mod, row, skill, gidx, sidx } = el.dataset;
-  onInlineSkillChange(tab, mod, parseInt(row, 10), skill, normalized, parseInt(gidx, 10), parseInt(sidx, 10), el);
+  onInlineSkillChange(tab, mod, parseInt(row, 10), skill, normalized, parseInt(gidx, 10), parseInt(sidx, 10));
 }
 
 // Handle keyboard shortcuts for skill input
@@ -284,7 +283,7 @@ function handleSkillKeydown(event, el) {
 
 // Validate and save modifier input on blur (per-modality)
 function validateAndSaveModifier(el) {
-  let parsed = parseFloat(el.value);
+  let parsed = parseInlineModifier(el.value);
 
   // Validate - clamp to valid range
   if (isNaN(parsed) || parsed < 0.3) parsed = 0.3;
@@ -305,7 +304,7 @@ function validateAndSaveModifier(el) {
 
 // Validate and save shift-level modifier (applies to all modalities in the shift)
 function validateAndSaveShiftModifier(el) {
-  let parsed = parseFloat(el.value);
+  let parsed = parseInlineModifier(el.value);
 
   // Validate - clamp to valid range
   if (isNaN(parsed) || parsed < 0.3) parsed = 0.3;
@@ -336,7 +335,7 @@ function handleModKeydown(event, el) {
     el.blur();
     event.preventDefault();
   } else if (event.key === 'ArrowUp') {
-    const val = parseFloat(el.value) || 1.0;
+    const val = parseInlineModifier(el.value) || 1.0;
     const validValues = [0.3, 0.5, 0.75, 0.9, 1.0, 1.1, 1.2, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0];
     const idx = validValues.indexOf(val);
     const next = idx < validValues.length - 1 ? validValues[idx + 1] : validValues[validValues.length - 1];
@@ -344,7 +343,7 @@ function handleModKeydown(event, el) {
     saveFunction(el);
     event.preventDefault();
   } else if (event.key === 'ArrowDown') {
-    const val = parseFloat(el.value) || 1.0;
+    const val = parseInlineModifier(el.value) || 1.0;
     const validValues = [0.3, 0.5, 0.75, 0.9, 1.0, 1.1, 1.2, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0];
     const idx = validValues.indexOf(val);
     const next = idx > 0 ? validValues[idx - 1] : validValues[0];
@@ -361,7 +360,7 @@ function cloneQuickEditWorkerShifts(group) {
 
 function getQuickEditChangeGroup(tab, change) {
   if (!change) return null;
-  if (Number.isInteger(change.groupIdx) && entriesData[tab]?.[change.groupIdx]) {
+  if (Number.isInteger(change.groupIdx) && entriesData[tab]?.[change.groupIdx]?.worker === change.verify_ppl) {
     return entriesData[tab][change.groupIdx];
   }
   const expectedWorker = change.verify_ppl;
@@ -477,9 +476,10 @@ function filterWorkerPlanShiftModalities(shift, targetModalities) {
   };
 }
 
-function buildQuickEditWorkerPlanPayload(tab, group, changes) {
+function buildQuickEditWorkerPlanPayload(tab, group, changes, workerChanges = changes) {
   const shifts = cloneQuickEditWorkerShifts(group);
-  changes.forEach(({ change }) => applyQuickEditChangeToPlan(tab, shifts, change));
+  // A new modality inherits shift modifiers even when existing rows save separately.
+  workerChanges.forEach(({ change }) => applyQuickEditChangeToPlan(tab, shifts, change));
   const modalities = getQuickEditChangedModalities(changes);
   return {
     shifts: shifts
@@ -580,6 +580,7 @@ async function saveInlineChanges(tab) {
   // Collect errors instead of throwing on first failure
   const errors = [];
   let successCount = 0;
+  const pendingCount = getPendingChangeCount(tab);
   const succeededKeys = new Set();
   let groupedChanges;
   try {
@@ -594,7 +595,7 @@ async function saveInlineChanges(tab) {
       const { planEntries, rowEntries } = splitQuickEditChangesForSave(changes);
       let currentWorkerRevision = group.worker_revision || getWorkerRevision(tab, group.worker);
       if (planEntries.length > 0) {
-        const planPayload = buildQuickEditWorkerPlanPayload(tab, group, planEntries);
+        const planPayload = buildQuickEditWorkerPlanPayload(tab, group, planEntries, changes);
         if (planPayload.shifts.length === 0 && planEntries.every(({ change }) => isNoopNewQuickEditChange(change))) {
           planEntries.forEach(({ key }) => succeededKeys.add(key));
         } else {
@@ -604,7 +605,7 @@ async function saveInlineChanges(tab) {
             modalities: planPayload.modalities,
             worker_revision: currentWorkerRevision,
           }, {
-            conflictMessage: 'Schedule changed in the background. Latest version was reloaded. Review pending edits and save again.',
+            conflictMessage: 'Schedule changed in the background. Review your edits, then exit Quick Edit to reload before reapplying them.',
             includeSnapshotVersion: false,
           });
           if (result?.worker_revision) {
@@ -628,9 +629,8 @@ async function saveInlineChanges(tab) {
           worker_revision: currentWorkerRevision,
           updates: change.updates || {},
         }, {
-          reloadOnConflict: true,
           includeSnapshotVersion: false,
-          conflictMessage: 'Schedule changed in the background. Latest version was reloaded. Review pending edits and save again.',
+          conflictMessage: 'Schedule changed in the background. Review your edits, then exit Quick Edit to reload before reapplying them.',
         });
         if (!workerRevisions[tab]) workerRevisions[tab] = {};
         if (group.worker && result?.worker_revision) {
@@ -650,6 +650,7 @@ async function saveInlineChanges(tab) {
 
   // Show appropriate message based on results
   if (errors.length === 0) {
+    successCount = pendingCount;
     updateSaveInlineStatus(tab, window.RadimoUI.text(`Saved ${successCount} change${successCount !== 1 ? 's' : ''}`, `${successCount} Änderung${successCount !== 1 ? 'en' : ''} gespeichert`), 'success');
   } else if (successCount > 0) {
     updateSaveInlineStatus(tab, window.RadimoUI.text(`Saved ${successCount}, failed ${errors.length}: ${errors[0]}`, `${successCount} gespeichert, ${errors.length} fehlgeschlagen: ${errors[0]}`), 'error');
@@ -658,6 +659,15 @@ async function saveInlineChanges(tab) {
   }
 
   succeededKeys.forEach(key => {
+    if (errors.length) {
+      // No full reload on partial failure. Keep the saved baseline for the next redraw.
+      const change = pendingChanges[tab][key];
+      const group = getQuickEditChangeGroup(tab, change);
+      if (group) {
+        applyQuickEditChangeToPlan(tab, getTableShifts(group), change);
+        group.worker_revision = getWorkerRevision(tab, group.worker) || group.worker_revision;
+      }
+    }
     delete pendingChanges[tab][key];
   });
   applyEditModeUI(tab);
@@ -1120,13 +1130,12 @@ function onInlineShiftModifierChange(tab, groupIdx, shiftIdx, value) {
   const shift = getTableShifts(group)[shiftIdx];
   if (!shift) return;
 
-  const parsed = parseFloat(value);
-  shift.modifier = parsed;
+  const parsed = parseInlineModifier(value);
 
   Object.entries(shift.modalities).forEach(([modKey, modData]) => {
     if (modData.row_index === undefined || modData.row_index < 0) return;
-    const change = ensurePendingInlineChange(tab, modKey, modData.row_index, groupIdx, shiftIdx);
-    change.updates['Modifier'] = parsed;
+    trackInlineField(tab, modKey, modData.row_index, groupIdx, shiftIdx,
+      'Modifier', parsed, Number(shift.modifier ?? 1));
   });
 }
 

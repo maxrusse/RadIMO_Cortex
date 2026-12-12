@@ -2871,6 +2871,12 @@ def timetable() -> Any:
     worker_skills = load_worker_skill_json()
     target_weekday_name = get_weekday_name_german(datetime.now().date())
 
+    if request.args.get('format') == 'json':
+        response = jsonify(dataByModality=data_by_modality, workerSkills=worker_skills,
+                           taskRoles=task_roles, targetWeekday=target_weekday_name)
+        response.cache_control.no_store = True
+        return response
+
     # Skill slug/color maps for the frontend
     skill_slug_map = {s['name']: s['slug'] for s in SKILL_TEMPLATES}
     skill_color_map = {s['slug']: s['button_color'] for s in SKILL_TEMPLATES}

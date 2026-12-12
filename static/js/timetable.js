@@ -165,12 +165,13 @@ function buildTimeline() {
     return workersWithActiveShifts.has(worker) && isValidTimelineEntry(entry, skillColumns);
   });
 
+  presentWorkers = computePresentWorkers(timelineData);
   if (filteredData.length === 0) {
+    presentWorkers.clear();
+    markPresentRows();
     grid.innerHTML = '<div class="empty-state">No active schedule entries found</div>';
     return;
   }
-
-  presentWorkers = computePresentWorkers(timelineData);
 
   // Render using shared module
   TimelineChart.render({
@@ -184,6 +185,8 @@ function buildTimeline() {
     showCurrentTime: true,
     timeLineId: 'current-time-line'
   });
+
+  TimelineChart.filterBySkill(grid, grid.dataset.filter || 'all');
 
   // Set up time update interval
   currentTimeIntervalId = window.setInterval(function() {
@@ -230,13 +233,16 @@ function markPresentRows() {
   const grid = document.getElementById('timeline-grid');
   if (!grid) return;
   const rows = grid.querySelectorAll('.worker-row');
+  const matching = new Set();
   rows.forEach(function(row) {
-    row.classList.toggle('is-absent-now', !presentWorkers.has(row.dataset.worker));
+    const present = presentWorkers.has(row.dataset.worker);
+    row.classList.toggle('is-absent-now', !present);
+    if (present && row.style.display !== 'none') matching.add(row.dataset.worker);
   });
   const count = document.getElementById('presentNowCount');
   if (count) {
     const label = window.RadimoI18n?.t ? window.RadimoI18n.t('present now') : 'present now';
-    count.textContent = `${presentWorkers.size} ${label}`;
+    count.textContent = `${matching.size} ${label}`;
   }
 }
 
@@ -289,6 +295,7 @@ function filterBySkill(skillSlug) {
 
   // Use shared module for filtering
   TimelineChart.filterBySkill(grid, skillSlug);
+  markPresentRows();
 
   // Update URL without reloading page
   const url = new URL(window.location);
@@ -300,6 +307,46 @@ function filterBySkill(skillSlug) {
   window.history.pushState({}, '', url);
 }
 
+let refreshing = false;
+let lastUpdated = new Date();
+
+function showScheduleFreshness(stale) {
+  const status = document.getElementById('scheduleFreshness');
+  if (!status) return;
+  const en = window.RadimoI18n?.language === 'en';
+  const time = lastUpdated.toLocaleTimeString('de-DE');
+  const label = stale
+    ? (en ? 'Refresh failed · Last updated' : 'Aktualisierung fehlgeschlagen · Stand')
+    : (en ? 'Updated' : 'Stand');
+  status.textContent = label + ' ' + time;
+  status.classList.toggle('text-danger', stale);
+}
+
+async function refreshTimetable() {
+  if (refreshing || document.hidden) return;
+  refreshing = true;
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set('format', 'json');
+    const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error('Schedule unavailable');
+    const snapshot = await response.json();
+    if (!snapshot?.dataByModality) throw new Error('Schedule missing');
+    const changed = Object.keys(snapshot).some(key =>
+      JSON.stringify(snapshot[key]) !== JSON.stringify(TimetableConfig[key]));
+    if (changed) {
+      initTimetableConfig(snapshot);
+      buildTimeline();
+    }
+    lastUpdated = new Date();
+    showScheduleFreshness(false);
+  } catch {
+    showScheduleFreshness(true);
+  } finally {
+    refreshing = false;
+  }
+}
+
 // Initialize on load
 /**
  * @returns {void}
@@ -307,6 +354,10 @@ function filterBySkill(skillSlug) {
 function handleDomReady() {
   injectDynamicStyles();
   buildTimeline();
+  showScheduleFreshness(false);
+  window.setInterval(refreshTimetable, 60000);
+  window.addEventListener('focus', refreshTimetable);
+  document.addEventListener('visibilitychange', refreshTimetable);
 
   // Apply initial filter from config
   if (TimetableConfig.skillFilter && TimetableConfig.skillFilter !== 'all') {
