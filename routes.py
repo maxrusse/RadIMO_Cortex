@@ -64,6 +64,7 @@ from config import (
     is_strict_button_visible,
     is_special_task_strict_button_visible,
     is_strict_manual_select_enabled,
+    is_special_task_strict_manual_select_enabled,
     reload_runtime_config,
     validate_config_candidate,
     load_button_weights,
@@ -2702,6 +2703,7 @@ def index() -> Any:
         {
             **task,
             'show_strict_button': is_special_task_strict_button_visible(task['slug'], modality),
+            'manual_strict_select': is_special_task_strict_manual_select_enabled(task['slug'], modality),
         }
         for task in SPECIAL_TASKS
         if modality in task['modalities_dashboards']
@@ -2797,6 +2799,7 @@ def index_by_skill() -> Any:
                     'button_color': task.get('button_color', '#004892'),
                     'text_color': task.get('text_color', '#ffffff'),
                     'show_strict_button': is_special_task_strict_button_visible(task['slug'], mod),
+                    'manual_strict_select': is_special_task_strict_manual_select_enabled(task['slug'], mod),
                 })
         else:
             # No modality_dashboards - use first target modality or first visible modality
@@ -2815,6 +2818,10 @@ def index_by_skill() -> Any:
                 'text_color': task.get('text_color', '#ffffff'),
                 'show_strict_button': (
                     is_special_task_strict_button_visible(task['slug'], default_mod)
+                    if default_mod else False
+                ),
+                'manual_strict_select': (
+                    is_special_task_strict_manual_select_enabled(task['slug'], default_mod)
                     if default_mod else False
                 ),
             })
@@ -4776,7 +4783,13 @@ def _get_strict_manual_candidates_for_button(
     now: datetime,
     canonical_skill: str,
     modality: str,
+    special_task: Optional[dict[str, Any]] = None,
 ) -> list[dict[str, Any]]:
+    if special_task and special_task.get('target_skill_modalities'):
+        return get_strict_assignment_candidates(
+            now, role=canonical_skill, modality=modality,
+            target_skill_modalities=special_task['target_skill_modalities'],
+        )
     primary_candidates = get_strict_assignment_candidates(
         now,
         role=canonical_skill,
@@ -4868,13 +4881,18 @@ def assign_worker_strict_candidates_api(modality: str, role: str) -> Any:
     if error:
         return error
 
-    canonical_skill = normalize_skill(role)
-    if not is_strict_manual_select_enabled(canonical_skill, modality):
+    special_task = SPECIAL_TASKS_MAP.get(role.lower())
+    canonical_skill = special_task['base_skill'] if special_task else normalize_skill(role)
+    manual_enabled = (
+        is_special_task_strict_manual_select_enabled(special_task['slug'], modality)
+        if special_task else is_strict_manual_select_enabled(canonical_skill, modality)
+    )
+    if not manual_enabled:
         return jsonify({"error": "Manual strict selection is not enabled for this button"}), 404
 
     now = get_local_now()
     with lock:
-        candidates = _get_strict_manual_candidates_for_button(now, canonical_skill, modality)
+        candidates = _get_strict_manual_candidates_for_button(now, canonical_skill, modality, special_task)
 
     return jsonify({
         'modality': modality,
@@ -4897,8 +4915,13 @@ def assign_worker_strict_manual_api(modality: str, role: str) -> Any:
     if error:
         return error
 
-    canonical_skill = normalize_skill(role)
-    if not is_strict_manual_select_enabled(canonical_skill, modality):
+    special_task = SPECIAL_TASKS_MAP.get(role.lower())
+    canonical_skill = special_task['base_skill'] if special_task else normalize_skill(role)
+    manual_enabled = (
+        is_special_task_strict_manual_select_enabled(special_task['slug'], modality)
+        if special_task else is_strict_manual_select_enabled(canonical_skill, modality)
+    )
+    if not manual_enabled:
         return jsonify({"error": "Manual strict selection is not enabled for this button"}), 404
 
     payload = request.get_json(silent=True) or {}
@@ -4915,7 +4938,8 @@ def assign_worker_strict_manual_api(modality: str, role: str) -> Any:
         modality,
         use_strict_weights=True,
         work_amount=1.0,
-        weight_override=None,
+        weight_override=(get_special_task_weight(special_task['slug'], modality, strict=True)
+                         if special_task else None),
     )
 
     with lock:
@@ -4924,7 +4948,7 @@ def assign_worker_strict_manual_api(modality: str, role: str) -> Any:
             requested_modality=modality,
             request_weight=request_flow_weight,
         )
-        candidates = _get_strict_manual_candidates_for_button(now, canonical_skill, modality)
+        candidates = _get_strict_manual_candidates_for_button(now, canonical_skill, modality, special_task)
         selected = None
         if requested_key:
             selected = next(
@@ -4952,8 +4976,8 @@ def assign_worker_strict_manual_api(modality: str, role: str) -> Any:
             requested_modality=modality,
             role=canonical_skill,
             canonical_skill=canonical_skill,
-            special_task=None,
-            task_label=None,
+            special_task=special_task,
+            task_label=special_task.get('label') if special_task else None,
             task_work_amount=1.0,
             use_strict_weights=True,
             manual_selection=True,

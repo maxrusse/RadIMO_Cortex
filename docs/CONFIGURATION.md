@@ -192,3 +192,25 @@ Ein synthetischer Eintrag kann das Feld ebenfalls tragen; seine `use_shift`- ode
 Die Abweichung vom Median zeigt weiterhin Prozent. Die zusätzliche Zeile `/h`
 bezeichnet `Gewicht pro Stunde der Person − Median Gewicht pro Stunde`.
 Mindeststunden, Vergleichsgruppe und prozentuale Balkenskalierung bleiben erhalten.
+
+### Manuelle Stern-Auswahl für Sonderaufgaben
+
+Sonderaufgaben unterstützen dieselbe sichtbare Stern-Schaltfläche und manuelle
+Personenauswahl wie reguläre Skills. Beispiel für die vorhandene Aufgabe
+`name: aou_ct-seg` (Organ Seg):
+
+```yaml
+strict_button_visibility:
+  aou-ct-seg_ct:
+    visible: true
+    manual_select: true
+```
+
+Der Schlüssel verwendet den normalisierten Aufgaben-Slug und die Modalität:
+`aou_ct-seg` wird zu `aou-ct-seg`; der Suffix `_ct` bezeichnet den Buttonkontext.
+Die Kandidaten kommen aus den `target_skill_modalities` der Aufgabe, hier
+AOU/CT und AOU/MR. Die gewählte Person wird vor der Buchung erneut geprüft;
+Strict-Gewichte der Sonderaufgabe und persönliche Faktoren gelten wie bei
+automatischer strikter Zuweisung. Im Auswahlfenster bleibt „Normal / automatisch“
+verfügbar. Ohne `manual_select: true` weist der Stern weiterhin automatisch zu.
+`allow_overflow: false` allein aktiviert keine manuelle Auswahl.

@@ -208,7 +208,7 @@
         <button type="button"
           class="btn assignment-btn modality-strict-btn"
           style="--btn-bg: {{ task.button_color }}; --btn-text: {{ task.text_color }};"
-          onclick="getSpecialAssignment('{{ task.modality }}', '{{ task.slug }}', '{{ task.label }}', true)"
+          onclick="getSpecialAssignment('{{ task.modality }}', '{{ task.slug }}', '{{ task.label }}', true, {{ 'true' if task.manual_strict_select else 'false' }})"
           aria-label="Strikte Zuweisung"
           title="Strikte Zuweisung">
           *
@@ -399,8 +399,36 @@
         .finally(() => setButtonsDisabled(false));
     }
 
-    function getSpecialAssignment(modality, taskSlug, taskLabel, forceStrict = false) {
+    function getSpecialAssignment(modality, taskSlug, taskLabel, forceStrict = false, manualSelect = false) {
       if (requestInProgress) return;
+      if (forceStrict && manualSelect) {
+        const encodedTask = encodeURIComponent(taskSlug);
+        const modalityLabel = modalities[modality]?.label || modality.toUpperCase();
+        StrictWorkerSelect.open({
+          contextText: `${modalityLabel} · ${taskLabel}*`,
+          autoLabel: 'Normal / automatisch',
+          candidatesUrl: `/api/${modality}/${encodedTask}/strict/candidates`,
+          manualUrl: `/api/${modality}/${encodedTask}/strict/manual`,
+          onAutoAssign: () => executeSpecialAssignment(modality, taskSlug, taskLabel, true),
+          onManualStart: () => {
+            lastModalityUsed = modality;
+            setButtonsDisabled(true);
+          },
+          onManualSuccess: data => {
+            showResult(data.selected_person || '', modality, taskLabel);
+            setButtonsDisabled(false);
+          },
+          onManualError: error => {
+            showAssignmentError(error, modality, taskLabel, true);
+            setButtonsDisabled(false);
+          }
+        });
+        return;
+      }
+      executeSpecialAssignment(modality, taskSlug, taskLabel, forceStrict);
+    }
+
+    function executeSpecialAssignment(modality, taskSlug, taskLabel, forceStrict = false) {
       lastModalityUsed = modality;
       setButtonsDisabled(true);
       const encodedTask = encodeURIComponent(taskSlug);
