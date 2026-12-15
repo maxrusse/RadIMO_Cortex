@@ -7,6 +7,22 @@
 
   const STORAGE_KEY = 'radimo.live.history';
   const MAX_ENTRIES = 5;
+  const historySettings = document.getElementById('liveHistory')?.dataset;
+  const [resetHour, resetMinute] = (historySettings?.resetTime || '07:30').split(':').map(Number);
+  const workdayClock = new Intl.DateTimeFormat('en-GB', {
+    timeZone: historySettings?.timezone || 'Europe/Berlin',
+    year: 'numeric', month: 'numeric', day: 'numeric',
+    hour: 'numeric', minute: 'numeric', hourCycle: 'h23',
+  });
+  let visibleWorkday;
+
+  function workdayAt(timestamp) {
+    const parts = Object.fromEntries(workdayClock.formatToParts(timestamp)
+      .filter(part => part.type !== 'literal')
+      .map(part => [part.type, Number(part.value)]));
+    const beforeReset = parts.hour * 60 + parts.minute < resetHour * 60 + resetMinute;
+    return Date.UTC(parts.year, parts.month - 1, parts.day - Number(beforeReset));
+  }
 
   function t(text) {
     return window.RadimoI18n?.t ? window.RadimoI18n.t(text) : text;
@@ -28,12 +44,14 @@
     return match ? match[1] : '';
   }
 
-  function load() {
+  function load(workday) {
     try {
       const entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      return Array.isArray(entries)
-        ? entries.map(entry => ({ ...entry, person: displayPerson(entry.person) }))
-        : [];
+      if (!Array.isArray(entries)) return [];
+      const current = entries.filter(entry => Number.isFinite(entry?.createdAt)
+        && workdayAt(entry.createdAt) === workday);
+      if (current.length !== entries.length) save(current);
+      return current.map(entry => ({ ...entry, person: displayPerson(entry.person) }));
     } catch (error) {
       return [];
     }
@@ -55,8 +73,10 @@
   function render() {
     const container = document.getElementById('liveHistory');
     if (!container) return;
-    const entries = load();
+    visibleWorkday = workdayAt(Date.now());
+    const entries = load(visibleWorkday);
     if (!entries.length) {
+      document.getElementById('historyCopyStatus')?.remove();
       container.innerHTML = `<div class="live-history__empty">${escapeHtml(t('No assignments on this PC yet.'))}</div>`;
       return;
     }
@@ -112,9 +132,10 @@
   async function showAssignment(result) {
     const person = result.person || t('Nobody available');
     const abbreviation = abbreviationOf(result.person);
-    const time = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-    const entries = load();
-    entries.unshift({ time, context: result.context || '', person, abbreviation });
+    const createdAt = Date.now();
+    const time = new Date(createdAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    const entries = load(workdayAt(createdAt));
+    entries.unshift({ createdAt, time, context: result.context || '', person, abbreviation });
     save(entries);
     render();
     if (abbreviation) await copyWithStatus(abbreviation);
@@ -132,8 +153,15 @@
     setTimeout(() => button.classList.remove('is-copied'), 1200);
   });
 
+  function refreshAtReset() {
+    if (workdayAt(Date.now()) !== visibleWorkday) render();
+  }
+
   document.addEventListener('DOMContentLoaded', render);
   document.addEventListener('radimo:languagechange', render);
+  window.addEventListener('pageshow', refreshAtReset);
+  document.addEventListener('visibilitychange', refreshAtReset);
+  setInterval(refreshAtReset, 15000);
 
   window.LiveHistory = { showAssignment, render, abbreviationOf, displayPerson };
 })();

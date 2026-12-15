@@ -356,12 +356,12 @@ function renderTable(tab) {
     const escapedWorker = escapeHtml(workerLabel);
 
     const totalRows = shiftsToRender.length;
-    const isDuplicate = shifts.length > 1;
-    const duplicateBadge = isDuplicate ? `<span class="duplicate-badge">${shifts.length} ${window.RadimoUI.text('shifts', 'Dienste')}</span>` : '';
-    const hasNonGapShift = shifts.some(shift => !shift.is_gap_entry);
+    const shiftCount = shifts.filter(shift => !shift.is_gap_entry).length;
+    const isDuplicate = shiftCount > 1;
+    const duplicateBadge = isDuplicate ? `<div class="duplicate-badge worker-shift-count">${shiftCount} ${window.RadimoUI.text('shifts', 'Dienste')}</div>` : '';
     const hasGapRows = (group.allGaps || []).length > 0;
     const warningMessages = [];
-    if (!hasNonGapShift && hasGapRows) {
+    if (shiftCount === 0 && hasGapRows) {
       warningMessages.push('Gaps only (no shifts)');
     }
     const warningTitle = warningMessages.length
@@ -376,12 +376,12 @@ function renderTable(tab) {
 
       if (visibleIdx === 0) {
         tr.classList.add('worker-group-first');
-        let workerHtml = `<span class="worker-name ${isDuplicate ? 'duplicate' : ''}"${warningTitle}>${escapedWorker}</span>${duplicateBadge}`;
+        let workerHtml = `<span class="worker-name ${isDuplicate ? 'duplicate' : ''}"${warningTitle}>${escapedWorker}</span>`;
         // Add quick break button at worker level (today tab only)
         if (tab === 'today') {
           workerHtml += `<button type="button" class="btn-quick-gap" onclick="onQuickGap30('${tab}', ${gIdx})" title="${quickBreakDisabled ? 'Exit Quick Edit before adding a break' : `Add ${QUICK_BREAK.duration_minutes}-min break now`}" ${quickBreakDisabled ? 'disabled' : ''}>☕</button>`;
         }
-        tr.innerHTML += `<td rowspan="${totalRows}" style="vertical-align: middle;">${workerHtml}</td>`;
+        tr.innerHTML += `<td rowspan="${totalRows}" style="vertical-align: middle;">${workerHtml}${duplicateBadge}</td>`;
       }
 
       // is_gap_entry is set from row_type in buildEntriesByWorker

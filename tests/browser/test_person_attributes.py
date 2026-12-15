@@ -43,7 +43,7 @@ def test_worker_identifier_stays_a_single_attribute(page, expanded):
 
 def test_live_history_name_stays_text_and_title(page):
     page.set_content('<div id="liveHistory"></div>')
-    page.evaluate("entry => localStorage.setItem('radimo.live.history', JSON.stringify([entry]))", {
+    page.evaluate("entry => localStorage.setItem('radimo.live.history', JSON.stringify([{...entry, createdAt:Date.now()}]))", {
         "person": MALICIOUS, "time": "12:00", "context": "A · CT", "abbreviation": "ID",
     })
     page.add_script_tag(path=str(ROOT / "static/js/live_history.js"))

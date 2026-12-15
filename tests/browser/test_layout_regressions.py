@@ -201,6 +201,29 @@ def test_schedule_shows_full_table_and_compact_accessible_actions(page, tab, pat
 
 
 @pytest.mark.parametrize('tab,path', [('today','/prep-today'), ('tomorrow','/prep-tomorrow')])
+def test_shift_count_sits_below_worker_name_and_excludes_breaks(page, tab, path):
+    p = page(path)
+    seed_schedule(p, tab, 2)
+    p.evaluate('''tab => {
+        RadimoI18n.setLanguage('de');
+        const [multiple, single] = entriesData[tab];
+        const shift = multiple.tableShiftsArray[0];
+        const pause = {...shift, start_time:'12:00', end_time:'12:30', is_gap_entry:true};
+        multiple.tableShiftsArray.push(
+          {...shift, start_time:'16:00', end_time:'18:00'},
+          {...shift, start_time:'18:00', end_time:'20:00'}, pause);
+        single.tableShiftsArray.push(pause);
+        renderTable(tab);
+    }''', tab)
+    table = p.locator(f'#edit-table-{tab}')
+    badge = table.locator('.worker-shift-count')
+    assert badge.count() == 1
+    assert badge.inner_text() == '3 Dienste'
+    name = badge.locator('..').locator('.worker-name').bounding_box()
+    assert badge.bounding_box()['y'] >= name['y'] + name['height'] - 1
+
+
+@pytest.mark.parametrize('tab,path', [('today','/prep-today'), ('tomorrow','/prep-tomorrow')])
 def test_coverage_warns_only_for_existing_assignment_buttons(page, tab, path):
     p = page(path)
     seed_schedule(p, tab, 1)
@@ -529,7 +552,7 @@ def test_live_history_columns_align_with_longer_worker_codes(page, path):
     p.evaluate('''() => {
         const people = ['Dr. Olivia Brandt (OB22)', 'Gynarzt (GYNDOC)', 'Kinderarzt (KDOC)'];
         localStorage.setItem('radimo.live.history', JSON.stringify(people.map(person => ({
-            time:'13:01', context:'Gyn · CT', person, abbreviation:LiveHistory.abbreviationOf(person)
+            createdAt:Date.now(), time:'13:01', context:'Gyn · CT', person, abbreviation:LiveHistory.abbreviationOf(person)
         }))));
         LiveHistory.render();
     }''')

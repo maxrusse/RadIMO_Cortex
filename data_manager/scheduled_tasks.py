@@ -34,12 +34,13 @@ modality_data = _state.modality_data
 staged_modality_data = _state.staged_modality_data
 
 
-def _parse_reset_time(reset_time_str: str) -> time:
+def get_daily_reset_time() -> time:
+    reset_time_str = APP_CONFIG.get('scheduler', {}).get('daily_reset_time', '07:30')
     try:
         reset_hour, reset_min = map(int, reset_time_str.split(':'))
-    except ValueError:
+        return time(reset_hour, reset_min)
+    except (AttributeError, ValueError):
         return time(7, 30)
-    return time(reset_hour, reset_min)
 
 
 def _snapshot_flow_counters(day_closed: date) -> None:
@@ -105,8 +106,7 @@ def check_and_perform_daily_reset() -> None:
     now = get_local_now()
     today = now.date()
 
-    reset_time_str = APP_CONFIG.get('scheduler', {}).get('daily_reset_time', '07:30')
-    reset_time = _parse_reset_time(reset_time_str)
+    reset_time = get_daily_reset_time()
 
     # Quick check without lock to avoid unnecessary locking on most requests
     if global_worker_data['last_reset_date'] == today:

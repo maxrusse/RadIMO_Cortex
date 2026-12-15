@@ -356,8 +356,7 @@ body .card:has(.button-grid) {
 }
 .edit-table.compact-grid .worker-group-first td { border-top: 1px solid #c6d6e0 !important; }
 .edit-table.compact-grid tbody td { vertical-align: middle; padding: 2px 3px; }
-.edit-table.compact-grid .header-top th.worker-col { padding-left: 10px; }
-.edit-table.compact-grid .worker-name { font-weight: 600; font-size: 13px; color: #1e384d; }
+.edit-table.compact-grid .worker-name { font-size: 0.78rem; color: #1e384d; }
 .edit-table.compact-grid .shift-segment { font-size: 12.5px; font-weight: 500; color: #304c63; }
 .edit-table.compact-grid .task-badge {
   border-radius: 3px;
@@ -400,7 +399,6 @@ body .card:has(.button-grid) {
 .prep-summary-details summary { font-size: 13px; font-weight: 600; padding: 8px 12px; }
 
 /* Keep names in view when the assignment grid scrolls horizontally. */
-.edit-table.compact-grid .worker-group-first > td:first-child { padding-left: 10px; }
 .edit-table.compact-grid .worker-group-first > td:first-child, .edit-table.compact-grid th.worker-col {
   position: sticky; left: 0; z-index: 4; background: #f7fafc; box-shadow: 1px 0 0 #c6d6e0;
 }

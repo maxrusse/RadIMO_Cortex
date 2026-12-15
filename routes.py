@@ -127,7 +127,7 @@ from data_manager.csv_parser import (
     compute_time_ranges,
     parse_gap_times,
 )
-from data_manager.scheduled_tasks import preload_next_workday
+from data_manager.scheduled_tasks import get_daily_reset_time, preload_next_workday
 from state_manager import StateManager
 from balancer import (
     get_next_available_worker,
@@ -2746,6 +2746,8 @@ def index() -> Any:
         regular_strict_button_skills=regular_strict_button_skills,
         dashboard_buttons=dashboard_buttons,
         special_tasks=visible_special_tasks,
+        live_reset_time=get_daily_reset_time().strftime('%H:%M'),
+        live_timezone=APP_CONFIG.get('timezone', 'Europe/Berlin'),
         is_admin=has_admin_access()
     )
 
@@ -2846,6 +2848,8 @@ def index_by_skill() -> Any:
         info_texts_by_modality=info_texts_by_modality,
         default_info_modality=modality_context,
         modality=modality_context,
+        live_reset_time=get_daily_reset_time().strftime('%H:%M'),
+        live_timezone=APP_CONFIG.get('timezone', 'Europe/Berlin'),
         is_admin=has_admin_access()
     )
 

@@ -153,7 +153,7 @@ def test_history_copies_rendered_code_after_another_tab_inserts_a_row(browser):
     other.goto('http://radimo-copy.test/')
     other.evaluate('''() => {
         const key = 'radimo.live.history';
-        localStorage.setItem(key, JSON.stringify([{abbreviation:'CCC'}, ...JSON.parse(localStorage.getItem(key))]));
+        localStorage.setItem(key, JSON.stringify([{createdAt:Date.now(), abbreviation:'CCC'}, ...JSON.parse(localStorage.getItem(key))]));
     }''')
     other.close()
     page.locator('[data-history-copy="1"]').click()
@@ -174,9 +174,32 @@ def test_history_copies_rendered_code_after_another_tab_inserts_a_row(browser):
 def test_history_only_collapses_matching_id_suffixes(browser):
     page = plain_page(browser)
     page.evaluate('''localStorage.setItem('radimo.live.history', JSON.stringify([
-        {person:'Dr. Olivia Brandt (OB22) (OB22)', abbreviation:'OB22'},
-        {person:'Example (Team) (AA)', abbreviation:'AA'}]))''')
+        {createdAt:Date.now(), person:'Dr. Olivia Brandt (OB22) (OB22)', abbreviation:'OB22'},
+        {createdAt:Date.now(), person:'Example (Team) (AA)', abbreviation:'AA'}]))''')
     page.add_script_tag(path=str(ROOT / 'static/js/live_history.js'))
     page.evaluate('LiveHistory.render()')
     assert page.locator('.live-history__person').all_text_contents() == [
         'Dr. Olivia Brandt (OB22)', 'Example (Team) (AA)']
+
+
+def test_live_history_clears_at_the_configured_workday_reset(browser):
+    context = browser.new_context(timezone_id='America/New_York')
+    page = plain_page(context)
+    page.clock.install(time='2026-06-02T06:09:50Z')
+    page.evaluate('''() => {
+        const history = document.getElementById('liveHistory');
+        history.dataset.resetTime = '08:10';
+        history.dataset.timezone = 'Europe/Berlin';
+        localStorage.setItem('radimo.live.history', JSON.stringify([{person:'Undated (OLD)'}]));
+    }''')
+    page.add_script_tag(path=str(ROOT / 'static/js/live_history.js'))
+    page.evaluate("LiveHistory.showAssignment({person:'Before reset'})")
+    assert page.locator('.live-history__person').all_text_contents() == ['Before reset']
+
+    page.clock.fast_forward(15_000)
+    assert page.locator('.live-history__empty').is_visible()
+    assert page.evaluate("JSON.parse(localStorage.getItem('radimo.live.history'))") == []
+
+    page.evaluate("LiveHistory.showAssignment({person:'After reset'})")
+    assert page.locator('.live-history__person').all_text_contents() == ['After reset']
+    context.close()

@@ -225,7 +225,7 @@
       </div>
       <div class="live-history" aria-label="Last assignments on this PC">
         <div class="live-history__title">Last assignments on this PC</div>
-        <div id="liveHistory"></div>
+        <div id="liveHistory" data-reset-time="{{ live_reset_time }}" data-timezone="{{ live_timezone }}"></div>
       </div>
     </div>
     {% set skill_hint = namespace(text='') %}
