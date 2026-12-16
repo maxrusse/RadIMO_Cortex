@@ -13,6 +13,8 @@ Produce reproducible screenshots that show realistic states:
 
 ## One Command Flow
 
+Run this only in an isolated development or demo checkout. It writes runtime files and changes assignment state; never run it on a clinical installation. Keep the local server on loopback.
+
 ```bash
 python scripts/capture_screenshots.py
 ```

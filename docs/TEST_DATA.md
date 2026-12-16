@@ -87,7 +87,7 @@ operation: it replaces the Master CSV, worker roster, and button weights in the
 ignored runtime folders.
 
 ```bash
-python scripts/apply_demo_data.py
+python scripts/apply_demo_data.py --no-load
 ```
 
 This writes:
@@ -95,9 +95,7 @@ This writes:
 - `data/worker_skill_roster.json`
 - `data/button_weights.json` (from `test_data/demo/button_weights_demo.json`)
 
-Then it triggers:
-- `POST /load-today-from-master`
-- `POST /preload-from-master` (next day)
+Without `--no-load`, the script attempts to trigger `POST /load-today-from-master` and `POST /preload-from-master` through an unauthenticated internal test client. With admin protection enabled these requests can redirect to login; do not assume the state was loaded. Instead, use `--no-load`, start the isolated instance, sign in as admin, rebuild Today from CSV and reset the desired staged day in Planning. Do not disable authentication on a networked demo. Never run this script against a clinical instance.
 
 ---
 

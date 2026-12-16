@@ -6,7 +6,9 @@ This guide assumes:
 - a single Ubuntu host
 - the application code will be deployed to `/opt/radimo`
 - users access the service inside a closed intranet
-- current runtime state should be copied from the existing instance
+- current runtime state may be copied from an existing instance for a migration; a fresh evaluation uses synthetic data only
+
+For an isolated web-hosted demonstration and future identity integration, see [Deployment options](DEPLOYMENT.md). This guide does not establish an Internet-ready service.
 
 ---
 
@@ -125,7 +127,9 @@ Usually you do **not** need to copy:
 The tracked demo file uses the intentionally public password `radimo`. Edit the local `config.yaml` on the new server and change:
 - `secret_key`
 - `admin_password`
-- `access_password` if basic access should be enabled
+- `access_password`
+- `sysadmin_password` (replace any legacy `log_password` as appropriate)
+- enable `access_protection_enabled` and `admin_access_protection_enabled` for networked evaluation
 
 Generate a Flask secret key with:
 
@@ -139,7 +143,7 @@ Current repo defaults should not be kept for production-like intranet use.
 
 ## 6. Option 1: Run Gunicorn Directly
 
-This is the simplest deployment and the default choice when the service is accessed only by intranet IP and port.
+Gunicorn binds to loopback by default. This option is suitable for local access or a trusted intranet connection explicitly configured by the operator. If direct intranet access is necessary, bind to the specific private interface and restrict the port with the firewall; never expose it directly on the Internet.
 
 Create `/etc/systemd/system/radimo-cortex.service`:
 
@@ -179,7 +183,7 @@ sudo journalctl -u radimo-cortex -n 100 --no-pager
 
 ## 7. Option 2: Put nginx in Front
 
-Use this when you want a stable intranet URL, cleaner public ports, or reverse-proxy control. Gunicorn stays local, nginx becomes the public entrypoint.
+Use this when you want a stable intranet URL or reverse-proxy control. Gunicorn stays local, nginx becomes the public entrypoint.
 
 Install nginx:
 
@@ -187,9 +191,7 @@ Install nginx:
 sudo apt install -y nginx
 ```
 
-The checked-in Gunicorn configuration listens on `0.0.0.0:5035`. For nginx, make
-Gunicorn listen only on localhost in the deployment copy (or override it in the
-systemd `ExecStart` command):
+The checked-in Gunicorn configuration already listens on localhost. Keep this binding for nginx:
 
 ```text
 127.0.0.1:5035
@@ -235,8 +237,8 @@ If you later receive a real hostname, replace `server_name _;` with that intrane
 - `systemctl status radimo-cortex` shows the service as running
 - `/healthz` returns HTTP `200`
 - `/readyz` returns HTTP `200`
-- `/status` renders correctly
-- admin login works with the rotated password
+- `/status` renders correctly after admin and Sysadmin authentication
+- access, admin and Sysadmin logins work with distinct rotated passwords; normal access and admin sessions cannot access protected Sysadmin functions
 - current roster and weights are visible under Administration → Skills and Weights
 - current uploaded Master CSV is recognized
 - live or staged backups load as expected
@@ -248,4 +250,4 @@ If you later receive a real hostname, replace `server_name _;` with that intrane
 - The app reads and writes local state from `data/`, `uploads/`, and `logs/`; keep regular backups of `data/` and `uploads/`, including the local `config.yaml` through your secure configuration backup process.
 - `readyz` is the correct probe for operational readiness because it runs the built-in checks.
 - If `readyz` fails, inspect the returned JSON and the application log in `logs/selection.log`.
-- If you later want TLS, SSO, or a stable hostname, extend the nginx option rather than exposing Gunicorn directly.
+- For external demonstrations use HTTPS, a restricted gateway, and separate synthetic state. SSO requires application integration; the current app uses shared passwords. See [Deployment options](DEPLOYMENT.md).

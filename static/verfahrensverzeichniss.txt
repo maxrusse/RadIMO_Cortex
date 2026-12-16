@@ -1,12 +1,18 @@
 ============================================================
-Verfahrensverzeichnis – RadIMO Cortex (V20)
+Verzeichnis von Verarbeitungstätigkeiten – RadIMO Cortex (Vorlage)
 ============================================================
 
 1. Bezeichnung und Beschreibung
 ------------------------------------------------------------
 Verfahrensname / Projekt:
   RadIMO Cortex – Intelligent Radiology Orchestration
-  (Version V20)
+  (generische Vorlage für die jeweilige Installation)
+
+Hinweis:
+  Diese technische Vorlage ist kein vollständiges Verzeichnis nach Art. 30
+  DSGVO und keine Datenschutzfreigabe. Der jeweilige Verantwortliche muss
+  die tatsächlichen Verarbeitungen, Kontakte, Empfänger, Speicherorte,
+  Löschfristen, Rechtsgrundlagen und Schutzmaßnahmen ergänzen und prüfen.
 
 Beschreibung:
   System zur automatisierten, fairen Zuweisung radiologischer
@@ -18,8 +24,7 @@ Beschreibung:
 2. Verzeichnis der IT-Komponenten
 ------------------------------------------------------------
 Projektverzeichnis:
-  /home/dpxuser/radimo_dev (Entwicklung)
-  /opt/radimo (Produktion)
+  [Installationspfad ergänzen, z. B. /opt/radimo]
 
 Wichtige Dateien und Verzeichnisse:
   - app.py                → Haupteinstiegspunkt (Flask)
@@ -46,7 +51,7 @@ Software-Stack (requirements.txt):
   - pandas >= 2.0.0
   - PyYAML >= 6.0
   - pytz >= 2023.3
-  - gunicorn >= 21.2.0
+  - gunicorn >= 20.1.0
   - gevent >= 24.2.1
   - APScheduler >= 3.10.0
 
@@ -104,51 +109,65 @@ Verarbeitete Daten:
   - Nutzungsstatistik (Skill × Modality Klicks)
 
 Besondere Kategorien:
-  - Keine Gesundheitsdaten, keine biometrischen Daten.
-  - Es handelt sich um dienstbezogene Planungsdaten.
+  - Die Anwendung ist nicht für Patienten- oder Befunddaten bestimmt.
+  - Dienstplanangaben wie krankheitsbedingte Abwesenheiten können jedoch
+    Rückschlüsse auf die Gesundheit von Beschäftigten ermöglichen. Die
+    konkrete Verarbeitung und etwaige besondere Datenkategorien sind
+    durch den Verantwortlichen zu prüfen.
 
 Empfänger:
   - Autorisierte Nutzer (Chefärzte, Oberärzte, Koordinatoren, MTRA, Ärzte).
-  - Zugriff beschränkt auf internes Kliniknetz/VPN.
+  - Bei Intranetbetrieb: Zugriff auf berechtigte Nutzer im Kliniknetz/VPN
+    beschränken. Weitere Empfänger, Dienstleister, Hosting-Standorte und
+    etwaige Drittlandübermittlungen installationsbezogen dokumentieren.
 
 6. Sicherheitsmaßnahmen und Zugriff
 ------------------------------------------------------------
 Technisch:
-  - Zwei-Stufen-Zugriff (konfigurierbar):
+  - Drei Zugangsebenen mit gemeinsamen Passwörtern (konfigurierbar):
     1. Basis-Zugang: access_password (access_protection_enabled)
     2. Admin-Zugang: admin_password (admin_access_protection_enabled)
-  - Login über /access-login bzw. /login.
-  - Session-Management mit kryptografischem Key.
-  - Zugriff nur über LAN/VPN (kein öffentliches Routing).
-  - Logging/Audit-Trail in logs/.
+    3. Sysadmin-Zugang: sysadmin_password (Altbestand ggf. log_password).
+  - Login über /access-login, /login und /sysadmin/login.
+  - Session-Management mit installationsspezifischem geheimem Schlüssel.
+  - Keine individuellen Benutzeridentitäten; keine native AD/OIDC-Anbindung.
+  - Geeignete Netzwerkbeschränkungen, HTTPS und getrennte, sichere
+    Zugangsdaten durch den Betreiber konfigurieren.
+  - Logging/Audit-Trail in logs/; Infrastruktur- und Proxy-Logs separat prüfen.
 
 Organisatorisch:
-  - Trennung von operativer Ansicht und Admin-Bearbeitung.
+  - Trennung von operativer Ansicht, Admin-Bearbeitung und Sysadmin.
   - Regelmäßige Bereinigung von Tagesdaten durch Reset.
   - Dokumentierte Admin-Prozesse (docs/ADMIN_GUIDE.md).
 
 7. Rechtsgrundlage & Löschfristen
 ------------------------------------------------------------
 Rechtsgrundlage:
-  - DSGVO Art. 6 Abs. 1 lit. b (Dienstplanung zur Vertragserfüllung).
-  - DSGVO Art. 6 Abs. 1 lit. f (Berechtigtes Interesse an
-    effizienter Ressourcensteuerung).
+  - [Installationsbezogene Rechtsgrundlage(n) durch den Verantwortlichen
+    ermitteln und dokumentieren; ggf. Beschäftigtendatenschutz und Art. 9
+    DSGVO berücksichtigen.]
 
 Löschfristen (Empfehlung):
-  - Live-Daten: täglicher Reset.
-  - Backups: rolling cycle (tagesabhängig).
-  - Zuweisungs-/Usage-Logs: 30 Tage.
-  - Master-CSV: bis zur Ablösung durch den nächsten Monatsimport.
+  - Live-Zustand: täglicher Reset; dieser löscht nicht alle historischen Daten.
+  - Backups: tatsächliche Rotations- und Löschregeln ergänzen.
+  - Änderungsverlauf, technische Logs und Usage-Logs: konfigurierbare
+    Aufbewahrung über log_retention_days (Demo: 100 Tage); Bereinigung
+    bei Anfragen. Externe Protokolle/Exporte separat berücksichtigen.
+  - Master-CSV und Sicherungskopien: tatsächliche Löschfristen ergänzen.
 
 8. Verantwortlichkeiten
 ------------------------------------------------------------
-Verantwortlich:
-  Maximilian Russe
-  Institut für Diagnostische und Interventionelle Radiologie
+Verantwortlicher für den konkreten Betrieb:
+  [Einrichtung, Anschrift, Kontakt und ggf. Datenschutzbeauftragte ergänzen]
 
-Ansprechpartner:
-  - IT-Systemadministration Cortex
-  - Beauftragter für Datensicherheit und Datenschutz
+Lizenzgeber:
+  Dr. Maximilian Russe (natürliche Person)
+  https://github.com/maxrusse/RadIMO_Cortex
+  Der Lizenzgeber ist nicht automatisch Betreiber oder Verantwortlicher.
+
+Ansprechpartner und Dienstleister:
+  [IT-Systemadministration, Datenschutzkontakt, ggf. Auftragsverarbeiter
+   und erforderliche Vereinbarungen ergänzen.]
 
 9. Versionshistorie
 ------------------------------------------------------------
@@ -166,21 +185,30 @@ V19 (2025-11):
 10. Datenschutz-Folgenabschätzung
 ------------------------------------------------------------
 Risikobewertung:
-  - Minimales Risiko (nur Planungsdaten).
-  - Keine automatisierten Einzelfallentscheidungen i.S.d. Art. 22 DSGVO
-    (Algorithmus macht Vorschläge; Endkontrolle durch Menschen).
+  - Risiken der konkreten Nutzung, insbesondere Beschäftigtendaten,
+    Leistungsbezug und Zugriffsrechte, bewerten.
+  - Menschliche Kontrolle und unabhängiges Rückfallverfahren gewährleisten;
+    die Anwendbarkeit von Art. 22 und die Notwendigkeit einer DSFA nach
+    Art. 35 DSGVO sind installationsbezogen zu prüfen.
 
 11. Betroffenenrechte
 ------------------------------------------------------------
-Betroffene Mitarbeitende haben das Recht auf Auskunft,
-Berichtigung, Löschung und Einschränkung der Verarbeitung
-nach Art. 15–21 DSGVO. 
+Die Betroffenenrechte nach Art. 15–21 DSGVO gelten nach ihren jeweiligen
+Voraussetzungen. Der Verantwortliche stellt die erforderlichen Informationen
+und Bearbeitungsprozesse bereit.
 
 Kontakt für Datenschutzanfragen:
-  Dr. M. Russe / Systemverantwortlicher.
+  [Kontakt des jeweiligen Verantwortlichen ergänzen.]
+
+12. Gehostete Demonstration
+------------------------------------------------------------
+  Eine getrennte Web-Demo nutzt ausschließlich synthetische Planungsdaten.
+  Keine realen Klinik-, Patienten- oder Beschäftigtendaten hochladen.
+  Zugangsdaten, Sitzungen und ggf. Hosting-/Proxy-Protokolle der realen
+  Demo-Nutzer bleiben gesondert datenschutzrechtlich zu berücksichtigen.
+  Gehostete klinische Leistungen sind nicht Gegenstand dieser Vorlage.
 
 ============================================================
-Stand: 2026-01-27
-Version: V20
-Nächste Überprüfung: 2027-01-27
+Stand der Vorlage: 2026-12-16
+Überprüfung: vor Inbetriebnahme und bei wesentlichen Änderungen
 ============================================================

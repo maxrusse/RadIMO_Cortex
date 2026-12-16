@@ -1,5 +1,7 @@
 # RadIMO Cortex workflow
 
+For trial and demonstration installations, use synthetic fixtures unless the operator has approved a limited real-world pilot under the [EULA](../static/EULA.txt). Maintain a manual assignment fallback independently of Cortex.
+
 ## Daily operation
 
 1. Upload the current Medweb export in **Administration → Import** (`/upload`). It is stored as `uploads/master_medweb.csv`. The page shows the date range, days and people contained in the stored file and links to the matching Planning dates.
@@ -22,7 +24,7 @@ Uploading a Master CSV does not overwrite an existing Planning snapshot. Reload 
 
 - The configured daily reset time is `scheduler.daily_reset_time` (the demo value is `07:30`). It promotes the dated staged snapshot to the live day and resets daily counters when the application next performs its reset check.
 - Planning is also loaded on demand when required; do not assume an unattended preload succeeded. Check Planning and `/readyz` before the next workday.
-- Use **Administration → System status** (`/admin/tools`), the public `/status` page or `/readyz` after configuration, import, or recovery work. Review `logs/selection.log` for reset and loading messages.
+- Use **Administration → System status** (`/admin/tools`), the protected `/status` page (admin + Sysadmin), or `/readyz` after configuration, import, or recovery work. Review `logs/selection.log` for reset and loading messages.
 
 ## Admin navigation
 

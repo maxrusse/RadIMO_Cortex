@@ -4,7 +4,7 @@ This reference describes the routes registered in `routes.py`. Routes guarded by
 `@access_required` require an access session only when
 `access_protection_enabled` is enabled. Routes guarded by `@admin_required`
 require an admin session only when `admin_access_protection_enabled` is enabled.
-Health routes are public.
+Routes guarded by `@sysadmin_required` or `@logs_required` require a separate Sysadmin session. Log routes require that session even without normal admin access; other system-management routes also require admin access. `/healthz` and `/readyz` are unauthenticated at the application layer; `/status` is protected.
 
 ## Health
 
@@ -12,7 +12,7 @@ Health routes are public.
 |---|---|---|
 | GET | `/healthz` | Liveness JSON; returns `200` while the process runs. |
 | GET | `/readyz` | Readiness JSON; `200` unless an operational check is `ERROR`, then `503`. |
-| GET | `/status` | Public human-readable health and readiness page. |
+| GET | `/status` | Human-readable health and readiness page (admin + Sysadmin). |
 
 ## Assignment
 
@@ -49,7 +49,7 @@ is supplied and `409` when the requested candidate is no longer available.
 
 | Area | Routes |
 |---|---|
-| Login | `GET, POST /login`; `GET /logout`; `GET, POST /access-login`; `GET /access-logout` |
+| Login | `GET, POST /login`; `GET /logout`; `GET, POST /access-login`; `GET /access-logout`; `GET, POST /sysadmin/login`; `POST /sysadmin/logout` |
 | Settings | `GET /admin/settings`; `POST /api/admin/config/general`; `POST /api/admin/runtime/reload` |
 | Managed files | `GET /admin/files`; `GET /api/admin/files/manifest`; `GET /api/admin/files/download`; `POST /api/admin/files/upload`; `POST /api/admin/files/restore`; `POST /api/admin/files/reload` |
 | Logs | `GET /admin/logs`; `GET /api/admin/logs/tail`; `GET /admin/logs/download` |
@@ -57,8 +57,7 @@ is supplied and `409` when the requested candidate is no longer available.
 
 The general-settings endpoint accepts only `default_language`, `timezone`,
 `worker_name_display_style`, `skill_roster_auto_import`,
-`access_protection_enabled`, and `admin_access_protection_enabled`. It never
-edits passwords or the secret key. It validates and backs up `config.yaml`,
+`access_protection_enabled`, `admin_access_protection_enabled`, `change_history_enabled`, and `log_retention_days`. It never edits passwords or the secret key. It validates and backs up `config.yaml`,
 then attempts a runtime reload. Changing modalities, skills, or `secret_key`
 through the advanced YAML workflow requires an application restart.
 

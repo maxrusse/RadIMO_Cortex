@@ -1,3 +1,13 @@
+# Dokumentationsupdate vom 16.12.2026
+
+- README und Produktseite an die aktuelle EULA (Version 3.4) angeglichen.
+- Kostenfreie interne Evaluation und begrenzte On-Premises-Piloten im Rahmen der EULA beschrieben.
+- Ubuntu-, Zugangs-, API- und Audit-Dokumentation an den aktuellen Code angepasst.
+- Gehostete Demo mit synthetischen Daten und spätere OIDC-/AD-Anbindung als Deployment-Konzept dokumentiert; kein neues Hosting-Angebot und keine implementierte SSO-Funktion.
+- Datenschutzdokumentation als installationsbezogene Vorlage gekennzeichnet.
+
+Dieses Update ändert weder Anwendungscode noch EULA oder Lizenzbedingungen.
+
 # Update vom 12.11.2026: Kompakt-Auswertung und Medianabweichung (r9)
 
 Rollen können mit `exclude_from_compact_stats: true` aus der Kompakt-Auswertung

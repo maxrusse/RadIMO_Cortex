@@ -4,11 +4,13 @@
 
 RadIMO Cortex gives radiology teams one operational view for distributing work across CT, MR, and X-ray. It combines the daily schedule, modality and skill coverage, shift availability, gaps, and current load so the next assignment can be made with the relevant context visible.
 
-This is a coordination product for radiology operations. It does not interpret images, generate reports, or make autonomous clinical decisions. The responsible team remains in control of assignment rules, schedule changes, and clinical work.
+Cortex supports organisational workload coordination, not image interpretation, reporting, diagnosis, treatment decisions, or patient-specific medical prioritisation. The responsible team retains control of assignment rules, clinical work and manual fallback procedures.
 
 **Product presentation:** [RadIMO Cortex on GitHub Pages](https://maxrusse.github.io/RadIMO_Cortex/)
 
 **Repository:** [github.com/maxrusse/RadIMO_Cortex](https://github.com/maxrusse/RadIMO_Cortex)
+
+**Evaluation:** Free internal evaluation and limited on-premises pilots are available under the [EULA](static/EULA.txt). See [deployment options](docs/DEPLOYMENT.md) for local evaluation and isolated hosted demo concepts.
 
 ---
 
@@ -54,9 +56,10 @@ when it is safe to replace local schedule, roster, and weight state:
 
 ```bash
 .venv/bin/python scripts/gen_test_data.py --scenario all
-.venv/bin/python scripts/apply_demo_data.py
-.venv/bin/python scripts/capture_screenshots.py
+.venv/bin/python scripts/apply_demo_data.py --no-load
 ```
+
+For manual testing with admin protection enabled, sign in, rebuild Today from the demo CSV and reset the desired staged day in Planning. See [test data](docs/TEST_DATA.md). The debug server is for local development only. Screenshot capture is a separate, destructive demo workflow; see [SCREENSHOTS.md](docs/SCREENSHOTS.md).
 
 ### Access Points
 
@@ -70,7 +73,7 @@ when it is safe to replace local schedule, roster, and weight state:
 If basic access protection is enabled, users authenticate via `/access-login` before reaching the operational pages.
 Admin pages require a session via `/login` when `admin_access_protection_enabled` is true.
 
-**Admin pages (password protected when enabled):**
+**Admin and Sysadmin pages:**
 | Page | URL | Description |
 |------|-----|-------------|
 | Today | `/prep-today` | Edit the current live schedule; rebuild today from CSV |
@@ -79,13 +82,14 @@ Admin pages require a session via `/login` when `admin_access_protection_enabled
 | Skills | `/skill-roster` | Edit worker skills |
 | Weights | `/button-weights` | Configure button and special-task weights |
 | Import | `/upload` | Upload Master CSV |
-| Files & backups | `/admin/files` | Managed files, staged days, restore |
-| System status | `/admin/tools` | Readiness, log signal, app reload |
-| Logs / Settings | `/admin/logs`, `/admin/settings` | Diagnostics and configuration |
+| Files & backups | `/admin/files` | Sysadmin: managed files, staged days, restore |
+| System status | `/admin/tools` | Sysadmin: readiness, log signal, app reload |
+| Logs / Settings | `/admin/logs`, `/admin/settings` | Sysadmin: diagnostics and configuration |
 
 The primary admin navigation contains Live, Schedule, Today, Planning, and
 Workload. The **Administration** menu groups Skills and Weights, Import and
 Files & backups, and System status, Logs, and Settings.
+Sysadmin access uses a separate shared password; logs require Sysadmin access even when admin protection is disabled.
 
 ---
 
@@ -221,7 +225,7 @@ RadIMO_Cortex/
 ├── templates/                  # HTML templates (Admin pages aligned to Prep)
 ├── static/                     # CSS, JS, assets
 │   ├── EULA.txt                 # Licensing terms
-│   └── verfahrensverzeichniss.txt # GDPR documentation (German)
+│   └── verfahrensverzeichniss.txt # GDPR documentation template (German)
 └── docs/                       # Documentation
     ├── ADMIN_GUIDE.md          # Admin pages guide
     ├── API.md                  # API endpoints
@@ -229,6 +233,7 @@ RadIMO_Cortex/
     ├── INSTALL_UBUNTU.md       # Ubuntu installation and service setup
     ├── SCREENSHOTS.md          # Screenshot generation for training docs
     ├── USAGE_LOGGING.md        # Usage logging documentation
+    ├── DEPLOYMENT.md           # Evaluation and hosted demo concepts
     └── WORKFLOW.md             # Master CSV workflow guide
 ```
 
@@ -243,6 +248,8 @@ RadIMO_Cortex/
 | [API.md](docs/API.md) | REST API endpoints |
 | [ADMIN_GUIDE.md](docs/ADMIN_GUIDE.md) | Admin pages and skill roster |
 | [INSTALL_UBUNTU.md](docs/INSTALL_UBUNTU.md) | Ubuntu server installation and intranet deployment guide |
+| [DEPLOYMENT.md](docs/DEPLOYMENT.md) | Evaluation, hosted demo and future identity integration |
+| [CHANGE_HISTORY.md](docs/CHANGE_HISTORY.md) | Change audit and retention |
 | [USAGE_LOGGING.md](docs/USAGE_LOGGING.md) | Usage statistics and export workflow |
 | [TEST_DATA.md](docs/TEST_DATA.md) | Scenario-based generated test data workflow |
 | [SCREENSHOTS.md](docs/SCREENSHOTS.md) | Training screenshot workflow and scene catalog |
@@ -286,10 +293,10 @@ running application or live data.
 ## Security
 
 - **Local configuration**: Copy tracked `config.demo.yaml` to ignored `config.yaml`; never commit live credentials
-- **Admin password**: Replace the demo value in `config.yaml` before live use (enforced when `admin_access_protection_enabled` is true)
-- **Access password**: Optional access login for non-admin pages (`access_protection_enabled`)
-- **Session-based auth**: Admin routes protected by login when enabled
-- **GDPR-compliant**: Documentation in `static/verfahrensverzeichniss.txt`
+- **Access control**: Enable access and admin protection for networked evaluation; rotate all three demo passwords and generate a unique session secret. Keep Sysadmin credentials private.
+- **Shared password sessions**: Operational, admin and Sysadmin access are not individual user identities. Native OIDC/AD integration is not implemented.
+- **Network**: Do not expose the debug server or raw Gunicorn listener to the Internet. Use isolated synthetic data and a restricted HTTPS gateway for a hosted demonstration.
+- **Privacy**: [Processing documentation template](static/verfahrensverzeichniss.txt) for the operator; it does not certify GDPR compliance.
 
 ---
 
@@ -297,15 +304,14 @@ running application or live data.
 
 RadIMO Cortex is proprietary software provided by **Dr. Maximilian Russe**.
 Public repository visibility does not grant an open-source license.
-Internal evaluation is available under the EULA; real-world pilot use
-requires express agreement, and production licensing is agreed separately.
+Free internal evaluation and time-limited, independently operated on-premises pilots are permitted within the EULA after documented acceptance. For evaluation under section 3.1, acceptance may be documented internally without notification to the licensor. Permanent production use requires a separate licence agreement. The EULA governs the details.
 
 - [Proprietary license notice](LICENSE)
 - [End User License Agreement (EULA)](static/EULA.txt)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 On-premises deployment may use a physical server, virtual machine or
-container. Hosted services, if offered, require a separate agreement.
+container. Hosted services, if offered, require separate service terms; no live SaaS offering or public demo endpoint is announced here.
 The operator of a specific installation is responsible for providing
 applicable operator/contact and privacy information separately.
 

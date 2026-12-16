@@ -8,7 +8,7 @@ into documentation, tickets, or exports.
 ## Reloading and the settings UI
 
 Most scalar configuration changes can be reloaded at runtime. The admin
-**Settings** page (`/admin/settings`) edits only these fields:
+**Settings** page (`/admin/settings`, Sysadmin protected) edits only these fields:
 
 - `default_language` (`de` or `en`)
 - `timezone`
@@ -16,9 +16,11 @@ Most scalar configuration changes can be reloaded at runtime. The admin
 - `skill_roster_auto_import`
 - `access_protection_enabled`
 - `admin_access_protection_enabled`
+- `change_history_enabled`
+- `log_retention_days`
 
 It does not display or edit `secret_key`, `access_password`, or
-`admin_password`. Advanced YAML replacement validates the candidate, makes a
+`admin_password` or `sysadmin_password`. Advanced YAML replacement validates the candidate, makes a
 backup, and reloads what can be applied safely. Structural changes to
 `modalities`, `skills`, or `secret_key` require an application restart.
 
@@ -29,6 +31,8 @@ backup, and reloads what can be applied safely. Structural changes to
 | `secret_key` | Flask session signing key; set a unique secret in production. |
 | `access_protection_enabled`, `access_password` | Optional protection for normal operational pages. |
 | `admin_access_protection_enabled`, `admin_password` | Optional protection for admin pages. |
+| `sysadmin_password` | Separate shared password for protected system functions; legacy `log_password` is a fallback. |
+| `change_history_enabled`, `log_retention_days` | Change audit enablement and log retention (demo: 100 days). |
 | `default_language` | Default UI language (`de` or `en`). |
 | `timezone` | IANA timezone used by application date/time helpers. |
 | `skill_roster_auto_import` | Adds workers missing from the skill roster during CSV processing. |
@@ -161,6 +165,8 @@ Passwortwechsel und „Sysadmin abmelden“ sperren die geschützten Bereiche er
 
 CSV-Upload/Import sowie Heute und Planung bleiben auf Admin-Ebene. Die Liste
 vorbereiteter Tage enthält nur Datum und Kennzeichnung des aktiven Dateistands.
+
+Die Anwendung nutzt gemeinsame Passwörter, keine personenbezogenen Benutzerkonten. OIDC/Keycloak- und AD-Anbindung sind derzeit nicht implementiert (siehe [Deployment options](DEPLOYMENT.md)).
 
 Die öffentliche Demo-Vorlage verwendet für `access_password`, `admin_password`
 und `sysadmin_password` jeweils `radimo`. Die aktive lokale `config.yaml` bleibt

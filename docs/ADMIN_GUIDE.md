@@ -16,7 +16,7 @@ The top admin navigation provides **Live**, **Schedule**, **Today**, **Planning*
 | System | Logs | `/admin/logs` | log preview with level filter and downloads |
 | System | Settings | `/admin/settings` | general configuration settings |
 
-`/status` remains the public readiness page. Corrections are booked on **Workload → People** (click a worker row); `/manual-adjustments` and `/performance` redirect to the Workload page.
+`/healthz` and `/readyz` are unauthenticated probes at the application layer. `/status` requires admin access and the additional Sysadmin session. Restrict probe access at the gateway for Internet-facing evaluation. Corrections are booked on **Workload → People** (click a worker row); `/manual-adjustments` and `/performance` redirect to the Workload page.
 
 ## Schedule work
 
@@ -60,7 +60,7 @@ At the configured daily reset time (`scheduler.daily_reset_time`, demo: `07:30`)
 
 Unter Verwaltung stehen Dateien/Backups, System mit Reload, Einstellungen und
 Protokolle hinter dem zusätzlichen Sysadmin-Passwort. Die normale Admin-Anmeldung
-allein reicht für diese Seiten und APIs nicht. Nach dem Entsperren kann der
+allein reicht für diese Seiten und APIs nicht. Protokolle können mit dem separaten Sysadmin-Login auch ohne normale Admin-Anmeldung geöffnet werden; dieser Login verleiht keine zusätzlichen Adminrechte. Nach dem Entsperren kann der
 Zugang über „Sysadmin abmelden“ wieder geschlossen werden.
 
 Die vollständige YAML-Konfiguration liegt unter Einstellungen > Erweiterte
