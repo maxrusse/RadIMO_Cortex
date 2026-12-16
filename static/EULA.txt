@@ -1,60 +1,211 @@
-Verantwortlicher Entwickler für den aktuellen Inhalt und Konfiguration dieser Anwendung:
-xxxx
+RadIMO Cortex – End User License Agreement (EULA)
+Version 3.0 | 16. Dezember 2026
 
-Haftungsausschluss: Trotz sorgfältiger inhaltlicher Kontrolle übernehmen wir keine Haftung für die Inhalte externer Links. Für den Inhalt der verlinkten Seiten sind ausschließlich deren Betreiber verantwortlich.
- 
-  
-EULA:
+Lizenzgeber: Dr. Maximilian Russe (natürliche Person)
+Projektkontakt: https://github.com/maxrusse/RadIMO_Cortex
+Produkt: RadIMO Cortex – Intelligent Radiology Orchestration
 
-RadIMO Cortex End User License Agreement (EULA) – Version 2.0
+Diese Angaben bezeichnen den Anbieter der Software, nicht den Betreiber
+einer konkreten Installation. Die vollständigen Vertrags- und Kontaktdaten
+des Lizenzgebers werden bei einer individuellen Vereinbarung mitgeteilt.
+Das Impressum und die Datenschutzhinweise einer konkreten Installation
+sind gesondert durch den jeweils verantwortlichen Betreiber bereitzustellen.
 
-Diese Lizenzvereinbarung („Vereinbarung“) regelt die Nutzung der Software-Anwendung „RadIMO Cortex – Intelligent Radiology Orchestration“ (im Folgenden „RadIMO Cortex“ oder „Tool“ genannt). Die Software wird von einem verantwortlichen Entwickler („Lizenzgeber“) bereitgestellt. Durch die Nutzung oder Installation von RadIMO Cortex akzeptiert der Anwender („Lizenznehmer“) sämtliche Bedingungen dieser Vereinbarung.
+1. Geltungsbereich und Vertragsabschluss
 
-1. Lizenzgewährung
-1.1 Kostenlose, widerrufliche Nutzung
-Der Lizenzgeber gewährt dem Lizenznehmer ein widerrufliches, nicht ausschließliches, nicht übertragbares Recht zur kostenlosen Nutzung des Tools zu internen, nicht kommerziellen Zwecken. Die kostenfreie Nutzung kann jederzeit und ohne Angabe von Gründen durch den Lizenzgeber widerrufen oder eingeschränkt werden.
+Diese Lizenzbedingungen regeln die Nutzung der Software und der zugehörigen
+Dokumentation durch Unternehmen, medizinische Einrichtungen,
+Forschungseinrichtungen und sonstige institutionelle Nutzer. Sie sind nicht
+als Angebot an Verbraucher bestimmt.
 
-1.2 Kommerzielle Nutzung vorbehalten
-Der Lizenzgeber behält sich ausdrücklich vor, parallel zur kostenlosen Nutzung des Tools kommerzielle Lizenzen zu vergeben oder jederzeit eine kostenpflichtige Nutzungspflicht für bestehende Anwender einzuführen.
+Ein Lizenzvertrag kommt durch ausdrückliche Annahme dieser Bedingungen
+durch den Lizenznehmer oder eine vertretungsberechtigte Person zustande,
+etwa in Textform, durch dokumentierte elektronische Zustimmung oder durch
+eine individuelle Vereinbarung, die diese Bedingungen einbezieht. Ein
+bloßer Download begründet keine pauschale Zustimmung zu Vertragspflichten.
+Individuelle Vereinbarungen haben Vorrang.
 
-2. Nutzungsbeschränkungen
-2.1 Verbot der Wiederverwendung (No Reuse)
-Der Lizenznehmer darf die Software weder modifizieren, noch anderweitig verwenden, kopieren, verteilen, lizenzieren oder Dritten zugänglich machen.
+2. Zweckbestimmung und Einsatzgrenzen
 
-2.2 Keine Modifikation
-Jegliche Modifikation, Dekompilierung oder Reverse-Engineering sind ausdrücklich untersagt, sofern nicht explizit vom Lizenzgeber schriftlich gestattet.
+Die Software dient der organisatorischen Unterstützung von Arbeitslast-
+management, Ressourcenkoordination und regelbasierter Arbeitsverteilung
+in medizinischen Einrichtungen. Sie berücksichtigt insbesondere
+konfigurierte Zuordnungsregeln, Personalverfügbarkeit, Qualifikationen und
+Arbeitszeiten und unterstützt die Darstellung organisatorischer Arbeitslasten.
 
-3. Widerrufsrecht
-Die kostenfreie Nutzung kann jederzeit und ohne Vorankündigung durch den Lizenzgeber widerrufen werden. Nach einem solchen Widerruf hat der Lizenznehmer unverzüglich sämtliche Nutzung einzustellen und alle Kopien der Software zu löschen.
+Die Software ist nicht zur Diagnosestellung, medizinischen Befundinterpretation,
+Therapieentscheidung, patientenbezogenen medizinischen Dringlichkeitsbewertung
+oder Steuerung medizinischer Geräte bestimmt. Sie ersetzt weder medizinische
+Entscheidungen noch die fachliche und organisatorische Verantwortung der
+zuständigen Personen. Die eigentliche medizinische Leistung erfolgt unabhängig
+von der Software in den hierfür vorgesehenen Systemen und Abläufen.
 
-4. Haftungsausschluss und Betriebsbedingungen
-4.1 Keine Gewährleistung (Tool „as is“)
-RadIMO Cortex wird im Ist-Zustand („as is“) ohne jegliche Garantien, insbesondere zur Sicherheit, Fehlerfreiheit oder Eignung für einen spezifischen Zweck zur Verfügung gestellt. RadIMO Cortex ist eine nicht abgesicherte Flask-Anwendung und darf nicht in kritischer Infrastruktur oder in sensiblen Produktionsumgebungen verwendet werden.
+3. Lizenzmodelle
 
-4.2 Haftungsausschluss
-Der Lizenzgeber übernimmt keinerlei Verantwortung für Schäden oder Folgeschäden, die sich direkt oder indirekt aus der Nutzung oder Nichtverfügbarkeit des Tools ergeben.
+3.1 Evaluationslizenz
 
-4.3 Serverbetrieb nicht Bestandteil der Lizenz 
-Hosting, Bereitstellung, Wartung und Betrieb der Software auf Servern sind ausdrücklich nicht Gegenstand dieser Lizenzvereinbarung. Diese Leistungen sind ausschließlich Angelegenheit des Lizenznehmers.
+Der Lizenzgeber räumt nach Annahme dieser Bedingungen ein einfaches,
+unentgeltliches, nicht ausschließliches, grundsätzlich nicht übertragbares
+und nicht unterlizenzierbares Recht ein, die Software zur internen technischen
+und organisatorischen Evaluation, Demonstration, Schulung und Erprobung zu
+installieren und zu nutzen. Dies ist auch in wirtschaftlich tätigen Kliniken
+und Unternehmen zulässig. Der Lizenznehmer darf hierzu seine autorisierten
+Beschäftigten und mit dem Betrieb beauftragten Dienstleister im eigenen
+Namen und unter seiner Verantwortung einsetzen.
 
-5. Gewährleistung und Haftungsbeschränkung
-5.1 Gewährleistungsausschluss
-Es werden ausdrücklich keinerlei Garantien oder Gewährleistungen bezüglich der Funktionsfähigkeit oder Mängelfreiheit von RadIMO Cortex gegeben.
+Die Evaluationslizenz umfasst keinen dauerhaften produktiven Betrieb,
+Weiterverkauf oder eigenständige Bereitstellung an Dritte. Ein Pilotbetrieb
+unter realen Betriebsbedingungen ist zulässig, wenn er mit dem Lizenzgeber
+ausdrücklich vereinbart ist. Umfang, Dauer, Standort, Freigabe und etwaige
+Leistungen sind in der Pilotvereinbarung festzuhalten.
 
-5.2 Haftungsbeschränkung
-Die Haftung des Lizenzgebers für jegliche direkte oder indirekte Schäden, insbesondere Datenverluste, Betriebsunterbrechungen oder Folgeschäden, ist ausgeschlossen.
+Soweit nichts anderes vereinbart ist, ist die Evaluationslizenz unbefristet
+und nach Abschnitt 9 kündbar. Sie geht nicht automatisch in eine entgeltliche
+Lizenz über. Eine kostenpflichtige Fortsetzung bedarf einer gesonderten
+Vereinbarung.
 
-6. Laufzeit und Kündigung der Lizenz
-Die Vereinbarung beginnt mit Nutzung des Tools durch den Lizenznehmer und gilt auf unbestimmte Zeit. Der Lizenzgeber hat das Recht, die Lizenz jederzeit und ohne Angabe von Gründen zu widerrufen oder die Bedingungen der Lizenz zu ändern. Bei Beendigung hat der Lizenznehmer die Nutzung unverzüglich einzustellen und sämtliche Kopien zu löschen.
+3.2 Kommerzielle On-Premises-Lizenz
 
-6. Sonstiges
-6.1 Änderungen
-Der Lizenzgeber ist berechtigt, die Bedingungen dieser Lizenzvereinbarung jederzeit anzupassen. Änderungen werden dem Lizenznehmer in geeigneter Form (z.B. auf der Website oder durch Benachrichtigung im Tool) mitgeteilt.
+Eine dauerhafte produktive Nutzung oder weitergehende kommerzielle Verwertung
+erfordert eine gesonderte Vereinbarung. Diese regelt insbesondere
+Lizenznehmer, Standort oder Organisationseinheit, Nutzungsumfang, Laufzeit,
+Vergütung und gegebenenfalls Wartung und Support. Die Evaluation begründet
+keinen Anspruch auf eine spätere kostenlose Produktivlizenz.
 
-6.2 Rechtswahl und Gerichtsstand
-Diese Vereinbarung unterliegt dem Recht der Bundesrepublik Deutschland. Ausschließlicher Gerichtsstand ist Freiburg im Breisgau.
+3.3 Hosting und Software as a Service
 
-6.3 Salvatorische Klausel
-Sollte eine Bestimmung dieser Vereinbarung unwirksam oder undurchführbar sein, so berührt dies die Gültigkeit der übrigen Bestimmungen nicht. Die Parteien verpflichten sich, die unwirksame oder undurchführbare Bestimmung durch eine rechtswirksame und durchführbare Regelung zu ersetzen, die dem wirtschaftlichen Sinn und Zweck der unwirksamen oder undurchführbaren Bestimmung möglichst nahekommt.
+Eine durch den Lizenzgeber oder dessen Dienstleister gehostete Bereitstellung
+ist nur Gegenstand einer gesonderten Leistungsvereinbarung. Diese regelt
+insbesondere Betrieb, Leistungsumfang, Verfügbarkeit, Support, Datenschutz
+und Vertragsbeendigung. Dieses Dokument enthält keine Zusage eines
+Hostingdienstes oder bestimmter Service Levels.
 
+4. Installation und Verantwortlichkeiten
 
+Im Rahmen der eingeräumten Lizenz ist die Installation auf geeigneter
+kundeneigener oder im Auftrag des Kunden betriebener Infrastruktur zulässig,
+einschließlich physischer Server, virtueller Maschinen und Container.
+
+Bei On-Premises-Betrieb ist der Lizenznehmer insbesondere verantwortlich
+für die betriebliche Freigabe, geeignete Infrastruktur, sichere Konfiguration,
+Zugriffs- und Berechtigungsmanagement, Schutz der Zugangsdaten, Datensicherung,
+Wiederherstellbarkeit und die ordnungsgemäße Einbindung in eigene Abläufe.
+Er stellt sicher, dass seine autorisierten Nutzer die vereinbarten
+Nutzungsgrenzen beachten. Die Verantwortung des Lizenzgebers für die von
+ihm bereitgestellte Software und die vereinbarten Leistungen bleibt unberührt.
+
+Der Lizenznehmer prüft die Eignung von Zuordnungsregeln, Konfigurationen und
+organisatorischen Ergebnissen für seinen Einsatzkontext. Die Software ist
+nicht als alleiniger Mechanismus zur Sicherstellung einer zeitkritischen
+medizinischen Versorgung bestimmt. Für Ausfälle, Fehlzuweisungen oder
+sonstige Funktionsstörungen ist ein unabhängiges Rückfallverfahren
+vorzuhalten, insbesondere die manuelle Arbeits- bzw. Befundverteilung.
+Bei erkennbaren Fehlern ist die betroffene Softwarefunktion bis zur
+Klärung nicht als alleinige Entscheidungsgrundlage zu verwenden.
+
+5. Schutzrechte und Nutzungsbeschränkungen
+
+Die dem Lizenzgeber zustehenden Rechte an den proprietären Bestandteilen
+der Software, Dokumentation und Gestaltung verbleiben beim Lizenzgeber.
+Eingeräumt werden ausschließlich die ausdrücklich vereinbarten Nutzungsrechte;
+ein Verkauf oder eine Übertragung des geistigen Eigentums erfolgt nicht.
+
+Ohne weitergehende ausdrückliche Erlaubnis ist es nicht gestattet, die
+proprietären Bestandteile außerhalb des Lizenzumfangs zu vervielfältigen,
+weiterzuverbreiten, weiterzuverkaufen, unterzulizenzieren, in eigene Produkte
+zu übernehmen, zu verändern, Schutzmechanismen zu umgehen oder für Dritte
+einen eigenständigen Softwaredienst auf ihrer Grundlage anzubieten.
+
+Die bestimmungsgemäße Konfiguration, die für die erlaubte Installation und
+Nutzung notwendigen Kopien sowie erforderliche Sicherungskopien sind zulässig.
+Zwingende gesetzliche Rechte, insbesondere nach §§ 69d und 69e UrhG, bleiben
+unberührt. Die öffentliche Sichtbarkeit eines Repositorys ist keine
+Open-Source-Lizenz; die Rechte nach den anwendbaren Plattformbedingungen
+bleiben jedoch unberührt.
+
+6. Drittanbieterkomponenten
+
+Für Bestandteile Dritter gelten deren jeweilige Lizenzbedingungen.
+Diese Vereinbarung schränkt die von solchen Lizenzen gewährten Rechte
+nicht ein. Die Hinweise in THIRD_PARTY_NOTICES.md und die Lizenzdateien der
+tatsächlich installierten oder ausgelieferten Komponenten sind zu beachten.
+
+7. Leistungsumfang, Mängelrechte und Aktualisierungen
+
+Die Evaluationssoftware wird im jeweiligen Entwicklungsstand zur Erprobung
+bereitgestellt. Eine bestimmte Verfügbarkeit, Eignung für einen konkreten
+Produktiveinsatz, laufende Aktualisierungen oder Supportleistungen sind
+nur geschuldet, soweit ausdrücklich vereinbart oder gesetzlich erforderlich.
+
+Für entgeltliche Lizenzen gelten der vereinbarte Leistungsumfang, die
+ergänzenden Vertragsbedingungen und die gesetzlichen Mängelrechte.
+Zwingende gesetzliche Rechte werden nicht ausgeschlossen.
+
+8. Haftung
+
+Der Lizenzgeber haftet unbeschränkt bei Vorsatz und grober Fahrlässigkeit,
+bei schuldhafter Verletzung von Leben, Körper oder Gesundheit, im Umfang
+einer ausdrücklich übernommenen Garantie sowie nach zwingenden gesetzlichen
+Haftungsvorschriften, insbesondere dem Produkthaftungsgesetz.
+
+Bei einfacher Fahrlässigkeit haftet der Lizenzgeber für die Verletzung
+wesentlicher Vertragspflichten (Pflichten, deren Erfüllung die ordnungsgemäße
+Vertragsdurchführung erst ermöglicht und auf deren Einhaltung die andere
+Partei regelmäßig vertrauen darf). In diesen Fällen ist die Haftung auf den
+bei Vertragsschluss typischerweise vorhersehbaren Schaden begrenzt.
+Im Übrigen ist die Haftung für einfache Fahrlässigkeit ausgeschlossen, soweit
+dies gesetzlich zulässig ist.
+
+Gesetzliche Besonderheiten der unentgeltlichen Überlassung bleiben unberührt.
+Eine Zurechnung von Schäden allein aufgrund der Nutzung oder der
+Nichtverfügbarkeit der Software ist hiermit nicht vereinbart.
+Für kundenseitige Konfiguration, Daten, Infrastruktur und Handlungen gelten
+die allgemeinen gesetzlichen Regeln einschließlich eines etwaigen
+Mitverschuldens. Die vorstehenden Haftungsregeln gelten auch zugunsten
+gesetzlicher Vertreter und Erfüllungsgehilfen des Lizenzgebers.
+
+9. Laufzeit, Kündigung und Übergang
+
+Die Laufzeit richtet sich nach dem jeweils vereinbarten Lizenzmodell.
+Eine unbefristete Evaluationslizenz kann von beiden Parteien mit einer
+Frist von 30 Tagen in Textform beendet werden. Eine ausdrücklich vereinbarte
+Pilotlaufzeit bleibt unberührt. Das Recht zur außerordentlichen Kündigung
+aus wichtigem Grund bleibt bestehen.
+
+Nach Ende der Lizenz ist die Nutzung einzustellen und sind nicht mehr
+berechtigte Softwarekopien zu entfernen. Gesetzliche Aufbewahrungspflichten,
+zulässige Archivkopien und Rechte aus Drittanbieterlizenzen bleiben unberührt.
+Der Lizenznehmer behält seine eigenen Daten; die Beendigung begründet kein
+Recht des Lizenzgebers, Kundendaten zu löschen oder zurückzuhalten.
+
+Diese Fassung ändert bestehende individuelle Lizenz- oder
+Pilotvereinbarungen nicht rückwirkend. Änderungen für laufende Verträge
+bedürfen einer wirksamen Vereinbarung. Eine spätere Übernahme der Software
+oder des Geschäftsbetriebs durch eine Gesellschaft führt nicht von selbst
+zu einem Wechsel des Vertragspartners; eine Vertragsübernahme richtet sich
+nach der gesonderten Vereinbarung und den gesetzlichen Voraussetzungen.
+
+10. Datenschutz und Vertraulichkeit
+
+Beim eigenverantwortlichen On-Premises-Betrieb ist der Lizenznehmer für
+die datenschutzrechtliche Zulässigkeit der von ihm veranlassten Verarbeitung
+verantwortlich. Die Softwarelizenz allein ermächtigt den Lizenzgeber nicht
+zum Zugriff auf Kunden-, Patienten- oder Beschäftigtendaten.
+
+Soweit der Lizenzgeber im Rahmen vereinbarter Hosting-, Wartungs- oder
+Supportleistungen personenbezogene Daten im Auftrag verarbeitet, sind die
+erforderlichen datenschutzrechtlichen Vereinbarungen vor Beginn der
+Verarbeitung abzuschließen. Die Rechte des Lizenznehmers an seinen eigenen
+Daten bleiben unberührt.
+
+11. Schlussbestimmungen
+
+Es gilt deutsches Recht unter Ausschluss des UN-Kaufrechts, soweit
+zulässig. Gerichtsstand ist Freiburg im Breisgau, soweit eine
+Gerichtsstandsvereinbarung gesetzlich zulässig ist.
+
+Sollte eine Bestimmung dieser Vereinbarung unwirksam sein, bleiben die
+übrigen Bestimmungen nach Maßgabe der gesetzlichen Vorschriften wirksam.
+
+Copyright (c) 2026 Dr. Maximilian Russe.
+Alle Rechte an den proprietären Bestandteilen vorbehalten.

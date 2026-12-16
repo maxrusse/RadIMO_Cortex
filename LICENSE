@@ -1,0 +1,37 @@
+RadIMO Cortex – Proprietary Source License Notice
+
+Copyright (c) 2026 Dr. Maximilian Russe.
+All rights reserved in the proprietary portions, to the extent protected by law.
+
+RadIMO Cortex is proprietary software. It is not released under an open-source
+license. Public availability of this repository does not constitute a grant
+of general rights to use, modify, distribute or commercially exploit the
+proprietary software.
+
+Permitted use:
+Use, installation and the copies necessary for authorized internal evaluation,
+agreed pilot operation or licensed production use are permitted only within
+the scope of the applicable End User License Agreement (static/EULA.txt) and
+any individual written license or pilot agreement with the licensor.
+Commercial production use and redistribution require separate authorization.
+
+Except as provided by an applicable license, by law or by applicable hosting
+platform terms, no permission is granted to reproduce, modify, redistribute,
+sell, sublicense, incorporate into another product or provide the proprietary
+software as a service to third parties.
+
+Nothing in this notice restricts mandatory statutory rights or the rights
+to view and fork a public repository granted by applicable GitHub Terms of
+Service. Existing valid licenses and individually agreed rights are not
+retroactively revoked by publication of this notice.
+
+Third-party components are governed by their own applicable license terms.
+See THIRD_PARTY_NOTICES.md and the license files accompanying those components.
+Nothing in this notice restricts rights granted under those licenses.
+
+Licensor: Dr. Maximilian Russe (individual)
+Project contact: https://github.com/maxrusse/RadIMO_Cortex
+
+The German-language EULA (static/EULA.txt) governs the contractual conditions
+for use. An individual agreement takes precedence. This notice does not impose
+a contractual limitation of liability independently of an applicable agreement.

@@ -293,9 +293,21 @@ running application or live data.
 
 ---
 
-## Version
+## Licensing
 
-For more information, see [EULA.txt](static/EULA.txt) or contact **Dr. M. Russe**.
+RadIMO Cortex is proprietary software provided by **Dr. Maximilian Russe**.
+Public repository visibility does not grant an open-source license.
+Internal evaluation is available under the EULA; real-world pilot use
+requires express agreement, and production licensing is agreed separately.
+
+- [Proprietary license notice](LICENSE)
+- [End User License Agreement (EULA)](static/EULA.txt)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+On-premises deployment may use a physical server, virtual machine or
+container. Hosted services, if offered, require a separate agreement.
+The operator of a specific installation is responsible for providing
+applicable operator/contact and privacy information separately.
 
 ---
 
