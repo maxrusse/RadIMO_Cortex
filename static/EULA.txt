@@ -1,5 +1,5 @@
 RadIMO Cortex – End User License Agreement (EULA)
-Version 3.3 | 16. Dezember 2026
+Version 3.4 | 16. Dezember 2026
 
 Lizenzgeber: Dr. Maximilian Russe (natürliche Person)
 Projektkontakt: https://github.com/maxrusse/RadIMO_Cortex
@@ -88,6 +88,10 @@ Einhaltung der Nutzungsgrenzen durch autorisierte Nutzer und Einbindung
 in eigene Abläufe.
 Die Verantwortung des Lizenzgebers für Software und vereinbarte Leistungen
 bleibt unberührt.
+Die Bereitstellung der Software beinhaltet keine Freigabe einer konkreten
+Installation durch den Lizenzgeber. Eine Überwachung oder technische
+Betreuung einzelner Installationen ist nur geschuldet, soweit vereinbart
+oder gesetzlich erforderlich.
 
 Der Lizenznehmer prüft die Eignung von Zuordnungsregeln, Konfigurationen und
 organisatorischen Ergebnissen für seinen Einsatzkontext. Die Software ist
