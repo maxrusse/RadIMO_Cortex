@@ -17,11 +17,10 @@ einrichtungen und sonstige institutionelle Nutzer, nicht für Verbraucher.
 Der Lizenzvertrag setzt die ausdrückliche Annahme durch den Lizenznehmer
 oder eine vertretungsberechtigte Person voraus, etwa in Textform, durch
 dokumentierte elektronische Zustimmung oder eine individuelle Vereinbarung.
-Ein bloßer Download gilt nicht als Annahme. Für die unentgeltliche Lizenz
-nach Abschnitt 3.1 genügt eine dokumentierte Annahme durch den Lizenznehmer;
-der Lizenzgeber verzichtet auf den Zugang der Annahmeerklärung (§ 151 BGB).
-Eine Registrierung, Mitteilung oder persönliche Genehmigung ist dafür nicht
-notwendig. Individuelle Vereinbarungen haben Vorrang.
+Ein bloßer Download gilt nicht als Annahme. Für Abschnitt 3.1 genügt eine
+intern dokumentierte Annahme; ihr Zugang beim Lizenzgeber ist nicht
+Voraussetzung des Vertragsschlusses (§ 151 BGB). Individuelle Vereinbarungen
+haben Vorrang.
 
 2. Zweckbestimmung
 
@@ -48,15 +47,12 @@ Demonstration, Schulung und Erprobung, auch in wirtschaftlich tätigen
 Einrichtungen. Autorisierte Beschäftigte und beauftragte Dienstleister
 dürfen hierbei im Namen und unter Verantwortung des Lizenznehmers tätig sein.
 
-Die Lizenz umfasst auch einen eigenverantwortlichen On-Premises-Pilotbetrieb
-unter realen Betriebsbedingungen zur zeitlich begrenzten Evaluation, ohne
-gesonderte Genehmigung oder Mitteilung an den Lizenzgeber. Der Lizenznehmer
-legt Evaluationsziel, Standort, Umfang, Dauer und betriebliche Freigabe vor
-Beginn des Pilotbetriebs intern fest und dokumentiert diese. Abschnitt 4
-(insbesondere Prüfung der Eignung und unabhängiges Rückfallverfahren) gilt
-auch im Pilotbetrieb. Die Pilotnutzung ist nach Ablauf des festgelegten
-Zeitraums oder bei Wegfall des Evaluationszwecks zu beenden; eine Verlängerung
-zur weiteren Evaluation ist bei dokumentierter Begründung zulässig.
+Die Lizenz umfasst einen zeitlich begrenzten, eigenverantwortlichen
+On-Premises-Pilotbetrieb auch unter realen Betriebsbedingungen. Der
+Lizenznehmer legt Zweck, Standort, Umfang, Dauer und betriebliche Freigabe
+intern fest und dokumentiert diese. Abschnitt 4 gilt auch im Pilotbetrieb.
+Eine Verlängerung zur weiteren Evaluation ist zulässig; die Pilotnutzung
+endet mit Ablauf des festgelegten Zeitraums oder Wegfall des Evaluationszwecks.
 
 Dauerhafter Produktivbetrieb, Weiterverkauf und eigenständige Bereitstellung
 an Dritte sind nicht von der Evaluationslizenz umfasst. Soweit nicht anders
