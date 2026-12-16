@@ -1,5 +1,5 @@
 RadIMO Cortex – End User License Agreement (EULA)
-Version 3.0 | 16. Dezember 2026
+Version 3.1 | 16. Dezember 2026
 
 Lizenzgeber: Dr. Maximilian Russe (natürliche Person)
 Projektkontakt: https://github.com/maxrusse/RadIMO_Cortex
@@ -132,37 +132,84 @@ tatsächlich installierten oder ausgelieferten Komponenten sind zu beachten.
 
 7. Leistungsumfang, Mängelrechte und Aktualisierungen
 
-Die Evaluationssoftware wird im jeweiligen Entwicklungsstand zur Erprobung
-bereitgestellt. Eine bestimmte Verfügbarkeit, Eignung für einen konkreten
-Produktiveinsatz, laufende Aktualisierungen oder Supportleistungen sind
-nur geschuldet, soweit ausdrücklich vereinbart oder gesetzlich erforderlich.
+Die unentgeltliche Evaluationssoftware wird im jeweiligen Entwicklungsstand
+zur Erprobung bereitgestellt. Sie kann Fehler und Einschränkungen aufweisen.
+Es werden insbesondere keine Garantie für Fehlerfreiheit, ununterbrochene
+Verfügbarkeit, einen bestimmten wirtschaftlichen Erfolg oder die Eignung
+für einen nicht ausdrücklich vereinbarten Einsatzzweck übernommen. Ein
+Anspruch auf bestimmte Funktionsumfänge, Reaktionszeiten, Support,
+Weiterentwicklung oder laufende Aktualisierungen besteht nur, soweit dies
+ausdrücklich vereinbart oder gesetzlich erforderlich ist.
 
 Für entgeltliche Lizenzen gelten der vereinbarte Leistungsumfang, die
 ergänzenden Vertragsbedingungen und die gesetzlichen Mängelrechte.
-Zwingende gesetzliche Rechte werden nicht ausgeschlossen.
+Zwingende gesetzliche Rechte und gesetzliche Pflichten zur Bereitstellung
+sicherheitsrelevanter Aktualisierungen werden nicht ausgeschlossen.
 
 8. Haftung
 
-Der Lizenzgeber haftet unbeschränkt bei Vorsatz und grober Fahrlässigkeit,
-bei schuldhafter Verletzung von Leben, Körper oder Gesundheit, im Umfang
-einer ausdrücklich übernommenen Garantie sowie nach zwingenden gesetzlichen
-Haftungsvorschriften, insbesondere dem Produkthaftungsgesetz.
+8.1 Unbeschränkte Haftung
 
-Bei einfacher Fahrlässigkeit haftet der Lizenzgeber für die Verletzung
-wesentlicher Vertragspflichten (Pflichten, deren Erfüllung die ordnungsgemäße
-Vertragsdurchführung erst ermöglicht und auf deren Einhaltung die andere
-Partei regelmäßig vertrauen darf). In diesen Fällen ist die Haftung auf den
-bei Vertragsschluss typischerweise vorhersehbaren Schaden begrenzt.
-Im Übrigen ist die Haftung für einfache Fahrlässigkeit ausgeschlossen, soweit
-dies gesetzlich zulässig ist.
+Die Haftung für Vorsatz und grobe Fahrlässigkeit, für schuldhaft verursachte
+Verletzungen des Lebens, des Körpers oder der Gesundheit, für arglistig
+verschwiegene Mängel, im Umfang einer ausdrücklich übernommenen Garantie
+sowie nach zwingenden gesetzlichen Haftungsvorschriften, insbesondere dem
+Produkthaftungsgesetz, bleibt unbeschränkt. Rechte geschädigter Dritter
+werden durch diese Vereinbarung nicht eingeschränkt.
 
-Gesetzliche Besonderheiten der unentgeltlichen Überlassung bleiben unberührt.
-Eine Zurechnung von Schäden allein aufgrund der Nutzung oder der
-Nichtverfügbarkeit der Software ist hiermit nicht vereinbart.
-Für kundenseitige Konfiguration, Daten, Infrastruktur und Handlungen gelten
-die allgemeinen gesetzlichen Regeln einschließlich eines etwaigen
-Mitverschuldens. Die vorstehenden Haftungsregeln gelten auch zugunsten
-gesetzlicher Vertreter und Erfüllungsgehilfen des Lizenzgebers.
+8.2 Unentgeltliche Evaluation und unentgeltliche Pilotüberlassung
+
+Soweit auf eine tatsächlich unentgeltliche Überlassung die gesetzlichen
+Haftungsprivilegien der Schenkung oder Leihe (§§ 521, 599 BGB) oder
+entsprechende Vorschriften anwendbar sind, gelten diese vorrangig.
+Insbesondere besteht insoweit keine Haftung für einfache Fahrlässigkeit.
+Abschnitt 8.1 und zwingende gesetzliche Ansprüche bleiben unberührt.
+Ist ein solches Haftungsprivileg nicht anwendbar, gelten die nachstehenden
+allgemeinen Haftungsbegrenzungen. Die bloße Bezeichnung als kostenlose
+Evaluation oder Pilotbetrieb begründet kein gesetzliches Haftungsprivileg.
+
+8.3 Haftung bei einfacher Fahrlässigkeit
+
+Außerhalb von Abschnitt 8.1 und weitergehenden Haftungsprivilegien nach
+Abschnitt 8.2 ist die Haftung für einfache Fahrlässigkeit ausgeschlossen,
+es sei denn, eine wesentliche Vertragspflicht wurde verletzt (eine Pflicht,
+deren Erfüllung die ordnungsgemäße Vertragsdurchführung erst ermöglicht
+und auf deren Einhaltung die andere Partei regelmäßig vertrauen darf).
+
+In diesem Fall ist die Haftung auf den bei Vertragsschluss typischerweise
+vorhersehbaren Schaden begrenzt. Dies gilt insbesondere auch für
+Betriebsunterbrechungen, entgangenen Gewinn und sonstige mittelbare
+Schäden, soweit sie ersatzfähig sind. Bei einem durch einfache
+Fahrlässigkeit verursachten Datenverlust ist die Haftung, innerhalb dieser
+Grenzen und unter Berücksichtigung der vereinbarten Datensicherungspflichten
+beider Parteien, auf den typischen Wiederherstellungsaufwand beschränkt,
+der bei ordnungsgemäßer, dem Risiko angemessener Datensicherung entstanden
+wäre. Abschnitt 8.1 bleibt stets unberührt.
+
+8.4 Schadensursache und Mitwirkung
+
+Der Lizenzgeber haftet nicht für Störungen oder Schäden, soweit diese
+ausschließlich durch Umstände außerhalb seines Verantwortungsbereichs
+verursacht wurden, etwa nicht bestimmungsgemäße Nutzung, kundenseitige
+Fehlkonfigurationen, mangelhafte Fremdinfrastruktur oder eigenmächtige
+Änderungen an der Software. Dies gilt nicht, soweit eine Pflichtverletzung
+des Lizenzgebers mitursächlich ist. Im Übrigen gelten die gesetzlichen
+Regeln über Kausalität, Mitverschulden und Schadensminderung (§ 254 BGB).
+
+Der Lizenznehmer hat erkennbare Störungen unverzüglich zu melden, soweit
+dies zumutbar und zur Schadensvermeidung erforderlich ist, und das
+vereinbarte unabhängige Rückfallverfahren anzuwenden. Gesetzliche
+Pflichten des Lizenzgebers bleiben unberührt.
+
+8.5 Geltungsbereich
+
+Die vorgenannten Haftungsregelungen gelten für vertragliche und
+außervertragliche Ansprüche zwischen den Vertragsparteien, soweit
+gesetzlich zulässig, sowie zugunsten gesetzlicher Vertreter und
+Erfüllungsgehilfen des Lizenzgebers. Individuell vereinbarte
+Haftungsregelungen haben Vorrang. Eine gesonderte betragsmäßige
+Haftungsobergrenze für entgeltliche Leistungen kann in der jeweiligen
+Leistungsvereinbarung unter Beachtung von Abschnitt 8.1 vereinbart werden.
 
 9. Laufzeit, Kündigung und Übergang
 
