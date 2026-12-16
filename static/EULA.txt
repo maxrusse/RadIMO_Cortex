@@ -1,5 +1,5 @@
 RadIMO Cortex – End User License Agreement (EULA)
-Version 3.2 | 16. Dezember 2026
+Version 3.3 | 16. Dezember 2026
 
 Lizenzgeber: Dr. Maximilian Russe (natürliche Person)
 Projektkontakt: https://github.com/maxrusse/RadIMO_Cortex
@@ -17,8 +17,11 @@ einrichtungen und sonstige institutionelle Nutzer, nicht für Verbraucher.
 Der Lizenzvertrag setzt die ausdrückliche Annahme durch den Lizenznehmer
 oder eine vertretungsberechtigte Person voraus, etwa in Textform, durch
 dokumentierte elektronische Zustimmung oder eine individuelle Vereinbarung.
-Ein bloßer Download gilt nicht als Annahme. Individuelle Vereinbarungen
-haben Vorrang.
+Ein bloßer Download gilt nicht als Annahme. Für die unentgeltliche Lizenz
+nach Abschnitt 3.1 genügt eine dokumentierte Annahme durch den Lizenznehmer;
+der Lizenzgeber verzichtet auf den Zugang der Annahmeerklärung (§ 151 BGB).
+Eine Registrierung, Mitteilung oder persönliche Genehmigung ist dafür nicht
+notwendig. Individuelle Vereinbarungen haben Vorrang.
 
 2. Zweckbestimmung
 
@@ -45,12 +48,21 @@ Demonstration, Schulung und Erprobung, auch in wirtschaftlich tätigen
 Einrichtungen. Autorisierte Beschäftigte und beauftragte Dienstleister
 dürfen hierbei im Namen und unter Verantwortung des Lizenznehmers tätig sein.
 
-Ein Pilotbetrieb unter realen Betriebsbedingungen bedarf einer ausdrücklichen
-Vereinbarung über Umfang, Dauer, Standort, Freigabe und etwaige Leistungen.
+Die Lizenz umfasst auch einen eigenverantwortlichen On-Premises-Pilotbetrieb
+unter realen Betriebsbedingungen zur zeitlich begrenzten Evaluation, ohne
+gesonderte Genehmigung oder Mitteilung an den Lizenzgeber. Der Lizenznehmer
+legt Evaluationsziel, Standort, Umfang, Dauer und betriebliche Freigabe vor
+Beginn des Pilotbetriebs intern fest und dokumentiert diese. Abschnitt 4
+(insbesondere Prüfung der Eignung und unabhängiges Rückfallverfahren) gilt
+auch im Pilotbetrieb. Die Pilotnutzung ist nach Ablauf des festgelegten
+Zeitraums oder bei Wegfall des Evaluationszwecks zu beenden; eine Verlängerung
+zur weiteren Evaluation ist bei dokumentierter Begründung zulässig.
+
 Dauerhafter Produktivbetrieb, Weiterverkauf und eigenständige Bereitstellung
 an Dritte sind nicht von der Evaluationslizenz umfasst. Soweit nicht anders
-vereinbart, ist diese Lizenz unbefristet und nach Abschnitt 9 kündbar;
-eine kostenpflichtige Fortsetzung bedarf einer gesonderten Vereinbarung.
+vereinbart, ist die Evaluationslizenz unbefristet und nach Abschnitt 9
+kündbar; eine kostenpflichtige Fortsetzung bedarf einer gesonderten
+Vereinbarung.
 
 3.2 Kommerzielle On-Premises-Lizenz
 
@@ -115,8 +127,8 @@ oder ausgelieferten Komponenten sind zu beachten.
 
 7. Leistungsumfang und Mängelrechte
 
-Die unentgeltliche Evaluationssoftware wird im jeweiligen Entwicklungsstand
-bereitgestellt. Garantien für Fehlerfreiheit, ständige Verfügbarkeit,
+Die unentgeltliche Evaluations- und Pilotsoftware wird im jeweiligen
+Entwicklungsstand ("as is") bereitgestellt. Garantien für Fehlerfreiheit, ständige Verfügbarkeit,
 wirtschaftlichen Erfolg oder Eignung für nicht vereinbarte Zwecke werden
 nicht übernommen. Funktionsumfang, Reaktionszeiten, Support, Weiterentwicklung
 und Aktualisierungen sind nur geschuldet, soweit vereinbart oder gesetzlich
@@ -168,7 +180,7 @@ Wahrung der unbeschränkten Haftungstatbestände individuell vereinbart werden.
 
 Die Laufzeit richtet sich nach dem Lizenzmodell. Unbefristete Evaluations-
 lizenzen können beidseitig mit 30 Tagen Frist in Textform gekündigt werden.
-Vereinbarte Pilotlaufzeiten und das Recht zur außerordentlichen Kündigung
+Individuell vereinbarte Pilotlaufzeiten und das Recht zur außerordentlichen Kündigung
 aus wichtigem Grund bleiben unberührt.
 
 Nach Lizenzende ist die Nutzung einzustellen; nicht mehr berechtigte
