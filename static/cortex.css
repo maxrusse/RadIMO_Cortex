@@ -354,19 +354,32 @@ body .card:has(.button-grid) {
   padding: 4px 1px;
   background: #eef4f7;
 }
-.edit-table.compact-grid .worker-group-first td { border-top: 1px solid #c6d6e0 !important; }
-.edit-table.compact-grid tbody td { vertical-align: middle; padding: 2px 3px; }
+.edit-table.compact-grid .worker-group-first td { border-top: 1px solid #9db2c2 !important; }
+.edit-table.compact-grid tbody td { vertical-align: middle; padding: 1px 3px; border-block-color: #c9d6e0; }
+.edit-table.compact-grid .header-top :is(.worker-col, .shift-col, .task-col) { padding-inline: 1px; }
+.edit-table.compact-grid tbody :is(.worker-group-first > td:first-child, .shift-col, .task-col) { padding-inline: 2px; }
 .edit-table.compact-grid .worker-name { font-size: 0.78rem; color: #1e384d; }
 .edit-table.compact-grid .shift-segment { font-size: 12.5px; font-weight: 500; color: #304c63; }
 .edit-table.compact-grid .task-badge {
+  margin-inline: 0;
+  padding-inline: 4px;
   border-radius: 3px;
   background: #eef3f6;
   color: #365069;
   font-size: 11.5px;
   font-weight: 500;
 }
-.edit-table.compact-grid tbody tr:hover td:not(.filtered-cell) { box-shadow: inset 0 0 0 70px #007baf10; }
-.edit-table.compact-grid tbody td.grid-cell:not(.shift-col, .task-col) { text-align: center; padding: 2px; }
+/* A later shift shares the name and actions cells of its first shift. A hover
+   on the name covers all following shifts up to the next worker. */
+.prep-editor .edit-table.compact-grid tbody tr:hover > td,
+.prep-editor .edit-table.compact-grid .worker-group-first:where(
+  :has(~ tr:not(.worker-group-first):hover):not(:has(~ .worker-group-first ~ tr:hover))
+) > :is(td:first-child, .action-cell),
+.prep-editor .edit-table.compact-grid .worker-group-first:has(> td:first-child:hover)
+  ~ tr:not(.worker-group-first, .worker-group-first:has(> td:first-child:hover) ~ .worker-group-first ~ tr) > td {
+  background-color: #e2eff8 !important;
+}
+.edit-table.compact-grid tbody td.grid-cell:not(.shift-col, .task-col) { text-align: center; padding-inline: 2px; }
 .edit-table .grid-cell:not(.filtered-cell):has(.skill-val-0, .skill-val--1, .skill-border-0, .skill-border--1) {
   background: #fff !important;
 }

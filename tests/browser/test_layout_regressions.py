@@ -224,6 +224,44 @@ def test_shift_count_sits_below_worker_name_and_excludes_breaks(page, tab, path)
 
 
 @pytest.mark.parametrize('tab,path', [('today','/prep-today'), ('tomorrow','/prep-tomorrow')])
+def test_hover_highlights_full_shift_row_with_shared_worker_cells(page, tab, path):
+    p = page(path)
+    seed_schedule(p, tab, 2)
+    p.evaluate('''tab => {
+        for (const worker of entriesData[tab]) {
+            const shifts = worker.tableShiftsArray;
+            shifts[0].modalities.ct.skills.aou = 1;
+            shifts.push({...shifts[0], start_time:'16:00', end_time:'18:00'});
+        }
+        renderTable(tab);
+    }''', tab)
+    rows = p.locator(f'#edit-table-{tab} tbody tr')
+    color = 'el => getComputedStyle(el).backgroundColor'
+    padding = rows.first.locator('td').evaluate_all('''cells => cells.map(cell => {
+        const style = getComputedStyle(cell);
+        return [style.paddingTop, style.paddingBottom, style.paddingLeft, style.paddingRight];
+    })''')
+    assert all(cell[:2] == ['1px', '1px'] for cell in padding)
+    assert all(cell[2:] == ['2px', '2px'] for cell in padding[:3])
+    next_worker = rows.nth(2).locator('td').first
+    original_color = next_worker.evaluate(color)
+    rows.nth(1).locator('.skill-val-1').hover()
+
+    colors = rows.nth(1).locator('td').evaluate_all(f'cells => cells.map({color})')
+    assert len(set(colors)) == 1
+    assert rows.first.locator('td').first.evaluate(color) == colors[0]
+    assert rows.first.locator('.action-cell').evaluate(color) == colors[0]
+    assert rows.first.locator('.shift-col').evaluate(color) != colors[0]
+    assert next_worker.evaluate(color) == original_color
+
+    rows.first.locator('.worker-name').hover()
+    for row in (rows.first, rows.nth(1)):
+        assert set(row.locator('td').evaluate_all(f'cells => cells.map({color})')) == {colors[0]}
+    assert next_worker.evaluate(color) == original_color
+    assert rows.nth(3).locator('.skill-val-1').locator('..').evaluate(color) != colors[0]
+
+
+@pytest.mark.parametrize('tab,path', [('today','/prep-today'), ('tomorrow','/prep-tomorrow')])
 def test_coverage_warns_only_for_existing_assignment_buttons(page, tab, path):
     p = page(path)
     seed_schedule(p, tab, 1)
